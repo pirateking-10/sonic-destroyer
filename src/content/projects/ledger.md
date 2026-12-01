@@ -1,10 +1,9 @@
 ---
-title: Ledger Stax
+title: Ledger
 company: Ledger
 role: Product Designer
-year: '2023'
-summary: Placeholder — one line on the problem and the outcome.
-metric: Placeholder metric
+year: 2021 – 2024
+summary: Ledger sold over 7+ million hardware wallets that use design systems I designed
 order: 1
 ---
 

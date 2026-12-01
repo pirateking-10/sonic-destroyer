@@ -2,37 +2,30 @@
    Design tokens — placeholders until the Figma styles are in.
    ========================================================================== */
 :root {
+  /* From the Figma file (light only for now). */
   --color-bg: #ffffff;
-  --color-fg: #111111;
-  --color-muted: #6b6b6b;
-  --color-line: #e8e8e8;
-  --color-accent: #111111;
+  --color-fg: #000000;
+  --color-muted: #666666;
+  --color-subtle: rgba(0, 0, 0, 0.5);
+  --color-line: rgba(0, 0, 0, 0.1);
+  --color-accent: #000000;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --step--1: 0.8125rem;
-  --step-0: 0.9375rem;
-  --step-1: 1.125rem;
+  --text-body: 1rem;        /* 16px */
+  --leading-body: 1.5rem;   /* 24px */
+  --tracking-medium: -0.04em; /* -0.64px at 16px */
+  --tracking-regular: -0.03em; /* -0.48px at 16px */
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
-  --space-6: 4rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
 
-  --measure: 34rem;
+  --page-width: 720px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0f0f10;
-    --color-fg: #f2f2f2;
-    --color-muted: #9a9a9a;
-    --color-line: #262628;
-    --color-accent: #f2f2f2;
-  }
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* ==========================================================================
@@ -46,8 +39,10 @@ body {
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
-  font-size: var(--step-0);
-  line-height: 1.55;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-regular);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

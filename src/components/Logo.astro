@@ -1,0 +1,34 @@
+---
+// The hand-drawn face. Inlined (not <img>) so each stroke can be animated.
+import svg from '@/assets/logo.svg?raw';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['logo', className]} role="img" aria-label="Aamir Zoomkawala’s logo: a hand-drawn face">
+  <span class="logo-art" aria-hidden="true" set:html={svg} />
+</span>
+
+<style>
+  .logo {
+    position: relative;
+    display: block;
+    width: 64px;
+    height: 64px;
+  }
+  /* Matches the Figma frame: artwork centred and rotated −5° in a 64px box. */
+  .logo-art {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: calc(-50% - 0.71px) calc(-50% + 0.06px);
+    rotate: -5deg;
+  }
+  .logo-art :global(svg) {
+    display: block;
+    overflow: visible;
+  }
+</style>

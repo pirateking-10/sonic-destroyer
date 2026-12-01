@@ -36,20 +36,20 @@ const { title, company, role, year, summary, metric } = project.data;
 
 <style>
   .page {
-    max-width: var(--measure);
+    max-width: var(--page-width);
     margin-inline: auto;
-    padding: var(--space-6) var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-5);
     display: grid;
     gap: var(--space-5);
   }
-  .back { color: var(--color-muted); text-decoration: none; font-size: var(--step--1); }
+  .back { color: var(--color-muted); text-decoration: none; font-size: var(--text-body); }
   .back:hover { color: var(--color-fg); }
   .muted { color: var(--color-muted); }
-  h1 { font-size: var(--step-1); font-weight: 500; }
+  h1 { font-size: var(--text-body); font-weight: 500; }
   .summary { margin-top: var(--space-2); }
-  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); font-size: var(--step--1); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); font-size: var(--text-body); }
   dt { color: var(--color-muted); }
-  .prose :global(h2) { font-size: var(--step-0); font-weight: 500; margin-top: var(--space-5); }
+  .prose :global(h2) { font-size: var(--text-body); font-weight: 500; margin-top: var(--space-5); }
   .prose :global(p) { margin-top: var(--space-3); }
   .prose :global(img) { margin-top: var(--space-4); border-radius: 8px; }
 </style>
