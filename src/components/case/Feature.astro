@@ -18,9 +18,9 @@ const { title, visual } = Astro.props;
 </div>
 
 <style>
-  .feature { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(48px, 7vw, 96px); }
+  .feature { width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(56px, 6vw, 120px); }
   /* Title and text side by side, as on jashsak.com */
-  .text { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 64px; align-items: start; }
+  .text { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(40px, 5vw, 120px); align-items: start; }
   h3 { font-size: var(--case-h3); line-height: 1.15; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; }
   .body { display: flex; flex-direction: column; gap: 16px; }
   .body :global(p) { font-size: var(--case-body); line-height: var(--case-body-lh); letter-spacing: -0.025em; color: #444; text-wrap: pretty; }
