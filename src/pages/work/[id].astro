@@ -1,7 +1,9 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Logo from '@/components/Logo.astro';
 import { getProjects, url } from '@/lib/projects';
+import { site } from '@/lib/site';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -10,46 +12,101 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, company, role, year, summary, metric } = project.data;
+const { title, summary } = project.data;
 ---
 
 <BaseLayout title={title} description={summary}>
-  <article class="page">
-    <a class="back" href={url('/')}>← All work</a>
-
-    <header>
-      <p class="muted">{company}</p>
-      <h1>{title}</h1>
-      <p class="summary">{summary}</p>
-      <dl class="facts">
-        <div><dt>Role</dt><dd>{role}</dd></div>
-        <div><dt>Year</dt><dd>{year}</dd></div>
-        {metric && <div><dt>Outcome</dt><dd>{metric}</dd></div>}
-      </dl>
+  <div class="shell">
+    <header class="bar">
+      <a class="home" href={url('/')} aria-label="Back to the home page">
+        <Logo size={48} decorative />
+      </a>
+      <a class="nav-link" href={url('/')}>About me</a>
     </header>
 
-    <div class="prose">
+    <article class="case">
       <Content />
-    </div>
-  </article>
+    </article>
+
+    <footer class="bar footer">
+      <a class="footer-name" href={url('/')}>{site.name}.</a>
+      <nav class="footer-links" aria-label="Contact">
+        <a href={url(site.resume)} target="_blank" rel="noopener">Resume</a>
+        <a href={site.linkedin} target="_blank" rel="noopener">Linkedin</a>
+        <a href={`mailto:${site.email}`}>Email</a>
+      </nav>
+    </footer>
+  </div>
 </BaseLayout>
 
-<style>
-  .page {
-    max-width: var(--page-width);
-    margin-inline: auto;
-    padding: var(--space-4) var(--space-5) var(--space-5);
-    display: grid;
-    gap: var(--space-5);
+<script>
+  // Fade each block up as it scrolls into view. Blocks already on screen are left alone,
+  // so nothing above the fold ever flashes. Off for reduced motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.remove('pre-reveal');
+          io.unobserve(e.target);
+        }),
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add('pre-reveal');
+      io.observe(el);
+    });
   }
-  .back { color: var(--color-muted); text-decoration: none; font-size: var(--text-body); }
-  .back:hover { color: var(--color-fg); }
-  .muted { color: var(--color-muted); }
-  h1 { font-size: var(--text-body); font-weight: 500; }
-  .summary { margin-top: var(--space-2); }
-  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); font-size: var(--text-body); }
-  dt { color: var(--color-muted); }
-  .prose :global(h2) { font-size: var(--text-body); font-weight: 500; margin-top: var(--space-5); }
-  .prose :global(p) { margin-top: var(--space-3); }
-  .prose :global(img) { margin-top: var(--space-4); border-radius: 8px; }
+</script>
+
+<style>
+  .shell {
+    /* Figma: 1040px frame, 24px gutters → 992px content */
+    --case-gap: clamp(72px, 10vw, 120px);
+    --case-h2: clamp(28px, 4vw, 40px);
+    --case-placeholder: #f7f7f7;
+    max-width: 1040px;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 2.4vw, 24px);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 24px;
+  }
+  .home { display: block; margin-left: -4px; }
+  .nav-link,
+  .footer-links a {
+    font-size: 16px;
+    color: #333;
+    text-decoration: none;
+    padding: 16px 0;
+  }
+  .nav-link:hover,
+  .footer-links a:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .case {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--case-gap);
+    padding-top: 0;
+  }
+
+  .footer { margin-top: var(--case-gap); padding-block: 16px; flex-wrap: wrap; gap: 8px 24px; }
+  .footer-name {
+    white-space: nowrap;
+    font-size: 20px;
+    line-height: 40px;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    text-decoration: none;
+  }
+  .footer-links { display: flex; gap: 24px; }
+
+  /* Plain Markdown projects (no case-study components yet) */
+  .case > :global(h2) { font-size: var(--case-h2); font-weight: 500; letter-spacing: -0.05em; }
+  .case > :global(p) { max-width: 609px; font-size: 18px; line-height: 28px; }
 </style>

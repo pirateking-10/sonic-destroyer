@@ -9,8 +9,7 @@ export const site = {
     { company: 'Ledger', period: '2021 – 2024' },
   ],
   about: [
-    'I’m a hybrid product designer, manager and engineer of 7 years.',
-    'I design clear, considered user experiences that have measurable business impact',
+    'Product designer with a product manager’s and engineer’s toolkit. 7 years designing fintech products used by millions.',
   ],
   email: 'aamir.zoomkawala@gmail.com',
   linkedin: 'https://www.linkedin.com/in/aamirzoomkawala/',

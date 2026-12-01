@@ -83,3 +83,14 @@ a { color: inherit; text-underline-offset: 0.2em; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Scroll reveal (see work/[id].astro): applied by JS only to blocks below the fold. */
+[data-reveal] {
+  transition:
+    opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pre-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+}

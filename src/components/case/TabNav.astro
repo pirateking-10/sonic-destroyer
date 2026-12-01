@@ -1,0 +1,110 @@
+---
+/**
+ * Overview / Details / Results pill. Overlaps the bottom of the hero, then sticks
+ * to the top of the screen while scrolling and highlights the section in view.
+ */
+interface Props {
+  tabs: { id: string; label: string }[];
+}
+const { tabs } = Astro.props;
+---
+
+<nav class="tabs" aria-label="Sections of this case study" data-tabs>
+  <ul role="list">
+    {tabs.map((t, i) => (
+      <li>
+        <a href={`#${t.id}`} data-tab={t.id} aria-current={i === 0 ? 'true' : undefined}>{t.label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  function initTabs() {
+    const nav = document.querySelector<HTMLElement>('[data-tabs]');
+    if (!nav) return;
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+    const sections = links
+      .map((l) => document.getElementById(l.dataset.tab!))
+      .filter((s): s is HTMLElement => !!s);
+
+    const setActive = (id: string) =>
+      links.forEach((l) => (l.dataset.tab === id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+
+    // The section whose top has most recently passed the upper third of the screen is "current".
+    const update = () => {
+      const line = window.innerHeight * 0.35;
+      let current = sections[0]?.id;
+      for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s.id;
+      if (current) setActive(current);
+      nav.classList.toggle('is-stuck', nav.getBoundingClientRect().top <= 16.5);
+    };
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          update();
+          ticking = false;
+        });
+      },
+      { passive: true },
+    );
+    update();
+
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    links.forEach((l) =>
+      l.addEventListener('click', (e) => {
+        const target = document.getElementById(l.dataset.tab!);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+        history.replaceState(null, '', `#${target.id}`);
+        setActive(target.id);
+      }),
+    );
+  }
+  initTabs();
+</script>
+
+<style>
+  .tabs {
+    position: sticky;
+    top: 16px;
+    z-index: 5;
+    align-self: center;
+    margin-top: calc(-1 * (var(--case-gap) + 100px)); /* sit 40px above the hero's bottom edge */
+    margin-bottom: 40px;
+    border-radius: 120px;
+    background: var(--color-bg);
+    transition: box-shadow 250ms var(--ease-out);
+  }
+  .tabs:global(.is-stuck) {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 16px 40px;
+    display: flex;
+    gap: 48px;
+  }
+  a {
+    font-size: 18px;
+    line-height: 28px;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    color: var(--color-fg);
+    opacity: 0.3;
+    transition: opacity 200ms ease;
+  }
+  a:hover { opacity: 0.6; }
+  a[aria-current='true'] { opacity: 1; }
+
+  @media (max-width: 560px) {
+    ul { padding: 12px 24px; gap: 24px; }
+    a { font-size: 16px; }
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+/**
+ * Placeholder for an image or video. Swap for <img>/<video> when assets are ready.
+ * `href` turns it into a link (e.g. a video on YouTube) with a "play" pill.
+ */
+interface Props {
+  label: string;
+  caption?: string;
+  href?: string;
+  cta?: string;
+}
+const { label, caption, href, cta = 'Click to play' } = Astro.props;
+---
+
+<figure class="media" data-reveal>
+  {
+    href ? (
+      <a class="frame" href={href} target="_blank" rel="noopener" aria-label={`${cta}: ${label}`}>
+        <span class="play">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#fff" />
+            <path d="M13 10.5v11l9-5.5-9-5.5z" fill="#000" />
+          </svg>
+          {cta}
+        </span>
+      </a>
+    ) : (
+      <div class="frame" role="img" aria-label={`${label} (image coming soon)`}>
+        <span class="label">{label}</span>
+      </div>
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .media {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+  }
+  .frame {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 992 / 540;
+    min-height: 220px;
+    border-radius: 8px;
+    background: var(--case-placeholder);
+    text-decoration: none;
+  }
+  .label { font-size: 18px; line-height: 28px; letter-spacing: -0.03em; color: rgba(0, 0, 0, 0.35); }
+  .play {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 24px 16px 16px;
+    border-radius: 120px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.03em;
+    transition: background 200ms ease, transform 300ms var(--ease-out);
+  }
+  a.frame:hover .play { background: rgba(0, 0, 0, 0.7); transform: scale(1.03); }
+  figcaption { text-align: center; font-size: 18px; line-height: 28px; letter-spacing: -0.03em; }
+</style>

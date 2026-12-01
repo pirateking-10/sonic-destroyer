@@ -1,0 +1,23 @@
+---
+/** A tab-tracked part of a case study (Overview, Details, Results). */
+interface Props {
+  id: string;
+  label: string;
+}
+const { id, label } = Astro.props;
+---
+
+<section id={id} class="case-section" data-tab-section data-tab-label={label} aria-label={label}>
+  <slot />
+</section>
+
+<style>
+  .case-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--case-gap);
+    scroll-margin-top: 96px;
+  }
+</style>
