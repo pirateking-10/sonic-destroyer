@@ -1,0 +1,55 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getProjects, url } from '@/lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, company, role, year, summary, metric } = project.data;
+---
+
+<BaseLayout title={title} description={summary}>
+  <article class="page">
+    <a class="back" href={url('/')}>← All work</a>
+
+    <header>
+      <p class="muted">{company}</p>
+      <h1>{title}</h1>
+      <p class="summary">{summary}</p>
+      <dl class="facts">
+        <div><dt>Role</dt><dd>{role}</dd></div>
+        <div><dt>Year</dt><dd>{year}</dd></div>
+        {metric && <div><dt>Outcome</dt><dd>{metric}</dd></div>}
+      </dl>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: var(--measure);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-3);
+    display: grid;
+    gap: var(--space-5);
+  }
+  .back { color: var(--color-muted); text-decoration: none; font-size: var(--step--1); }
+  .back:hover { color: var(--color-fg); }
+  .muted { color: var(--color-muted); }
+  h1 { font-size: var(--step-1); font-weight: 500; }
+  .summary { margin-top: var(--space-2); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); font-size: var(--step--1); }
+  dt { color: var(--color-muted); }
+  .prose :global(h2) { font-size: var(--step-0); font-weight: 500; margin-top: var(--space-5); }
+  .prose :global(p) { margin-top: var(--space-3); }
+  .prose :global(img) { margin-top: var(--space-4); border-radius: 8px; }
+</style>

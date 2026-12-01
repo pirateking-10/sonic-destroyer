@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { url } from '@/lib/projects';
+---
+
+<BaseLayout title="Page not found">
+  <div class="page">
+    <h1>Page not found</h1>
+    <p><a href={url('/')}>Back to all work</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .page { max-width: var(--measure); margin-inline: auto; padding: var(--space-6) var(--space-3); display: grid; gap: var(--space-3); }
+  h1 { font-size: var(--step-1); font-weight: 500; }
+</style>
