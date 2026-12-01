@@ -15,6 +15,7 @@ import Intro from '@/components/case/Intro.astro';
 import Media from '@/components/case/Media.astro';
 import Metrics from '@/components/case/Metrics.astro';
 import Feature from '@/components/case/Feature.astro';
+import overviewImage from '@/assets/projects/ledger-stax/overview.png';
 
 <Cover title="Ledger Stax" youtubeId="Ct0x31vhORY" />
 
@@ -27,14 +28,14 @@ import Feature from '@/components/case/Feature.astro';
 <Section id="overview" label="Overview">
   <Intro
     title="Designing the experience of an e-ink touchscreen display."
-    aside={{ label: 'My role', items: ['Product design', 'Behavioural research', 'User interviews', 'Design system'] }}
+    aside={{ label: 'My role', items: ['Product design', 'Behavioural research', 'User interviews', 'Design system', 'Copywriting', 'Website'] }}
   >
     <p>Ledger Stax is Ledger’s flagship hardware wallet, designed with Tony Fadell, creator of the iPod and Nest.</p>
     <p>My brief: invent natural interactions for a device no one had used before, a curved, credit-card-sized e-ink touchscreen, that felt safe enough to trust with your savings and premium enough to want to show off.</p>
     <p>Every pattern spanned the device and the Ledger Live app, from securing the 24-word recovery phrase to approving a payment.</p>
   </Intro>
 
-  <Media label="Overview visual" />
+  <Media src={overviewImage} label="Dozens of Ledger Stax screens laid out in a grid: transaction reviews, hold-to-sign confirmations and signed states for Bitcoin, Ethereum and Solana." />
 </Section>
 
 <Section id="results" label="Results">
