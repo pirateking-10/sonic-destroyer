@@ -35,7 +35,7 @@ const { label, caption, href, cta = 'Click to play' } = Astro.props;
 
 <style>
   .media {
-    width: 100%;
+    width: min(960px, 100%);
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -45,7 +45,7 @@ const { label, caption, href, cta = 'Click to play' } = Astro.props;
     display: grid;
     place-items: center;
     width: 100%;
-    aspect-ratio: 992 / 540;
+    aspect-ratio: 960 / 540;
     min-height: 220px;
     border-radius: 8px;
     background: var(--case-placeholder);

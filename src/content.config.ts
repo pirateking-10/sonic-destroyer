@@ -20,6 +20,8 @@ const projects = defineCollection({
       accent: z.string().optional(), // project colour for transitions, e.g. "#1B1F3B"
       order: z.number().default(100), // lower = higher on the list
       draft: z.boolean().default(false), // drafts show in dev only
+      // ('layout' is reserved by MDX) 'case': the file supplies its own full-width cover (see ledger-stax.mdx)
+      template: z.enum(['case', 'simple']).default('simple'),
     }),
 });
 
