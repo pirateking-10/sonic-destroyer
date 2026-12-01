@@ -6,9 +6,6 @@ import { site } from '@/lib/site';
 
 const projects = await getProjects();
 
-/** Split text into words → letters so each letter can animate on its own. */
-const toWords = (text: string) => text.split(' ').map((word) => [...word]);
-
 const bookingHref =
   site.bookingUrl || `mailto:${site.email}?subject=${encodeURIComponent('Let’s schedule a call')}`;
 ---
@@ -34,16 +31,9 @@ const bookingHref =
   <div class="page">
     <header class="block hero">
       <Logo class="hero-logo" />
-      <div class="block">
-        <h1 class="name">
-          <span class="visually-hidden">{site.name}</span>
-          <span class="split" aria-hidden="true">
-            {toWords(site.name).map((letters) => (
-              <span class="word">{letters.map((ch) => <span class="char">{ch}</span>)}</span>
-            ))}
-          </span>
-        </h1>
-        <p class="muted reveal">
+      <div class="block reveal">
+        <h1>{site.name}</h1>
+        <p class="muted">
           {site.experience.map((job, i) => (
             <>
               {i > 0 && <br />}
@@ -88,12 +78,6 @@ const bookingHref =
     </section>
   </div>
 
-  <!-- Only shown during the intro. -->
-  <p class="intro-subtitle" aria-hidden="true">
-    {toWords(site.title).map((letters) => (
-      <span class="word">{letters.map((ch) => <span class="char">{ch}</span>)}</span>
-    ))}
-  </p>
 </BaseLayout>
 
 <script>
@@ -130,18 +114,6 @@ const bookingHref =
   }
 
   .muted { color: var(--color-muted); }
-
-  /* ---------- Name: split into letters for the intro ---------- */
-  .name {
-    align-self: flex-start;
-    white-space: nowrap;
-    transform-origin: center;
-  }
-  .split .word { display: inline-block; }
-  .split .char,
-  .intro-subtitle .char { display: inline-block; }
-  .name .word + .word { margin-left: 0.25em; }
-  .intro-subtitle .word + .word { margin-left: 0.3em; }
 
   /* ---------- Projects ---------- */
   .projects {
@@ -182,26 +154,8 @@ const bookingHref =
   .links a:hover { color: var(--color-fg); text-decoration: underline; }
 
   /* ---------- Intro states (html[data-intro] is set before first paint) ---------- */
-  .intro-subtitle { display: none; }
-
   :global(html[data-intro]) { overflow: hidden; }
   :global(html[data-intro]) .reveal { opacity: 0; }
-  /* Until the script has measured and positioned everything, keep it hidden. */
-  :global(html[data-intro='']) :is(.hero-logo, .name) { opacity: 0; }
-
-  :global(html[data-intro]) .intro-subtitle {
-    display: block;
-    position: fixed;
-    inset-inline: 0;
-    top: 0;
-    margin: 0;
-    text-align: center;
-    font-size: 16px;
-    line-height: normal;
-    letter-spacing: 0.08em; /* 1.28px at 16px */
-    text-transform: uppercase;
-    color: var(--color-subtle);
-    pointer-events: none;
-  }
-  :global(html[data-intro='']) .intro-subtitle { opacity: 0; }
+  /* Until the script has measured and positioned the face, keep it hidden. */
+  :global(html[data-intro='']) .hero-logo { opacity: 0; }
 </style>
