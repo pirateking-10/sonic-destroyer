@@ -62,11 +62,11 @@ const { label, src, caption, href, cta = 'Click to play' } = Astro.props;
     width: 100%;
     aspect-ratio: 960 / 540;
     min-height: 220px;
-    border-radius: 8px;
+    border-radius: var(--asset-radius);
     background: var(--case-placeholder);
     text-decoration: none;
   }
-  .image { width: 100%; height: auto; border-radius: 8px; background: var(--case-placeholder); }
+  .image { width: 100%; height: auto; border-radius: var(--asset-radius); background: var(--case-placeholder); }
   .label { font-size: 18px; line-height: 28px; letter-spacing: -0.03em; color: rgba(0, 0, 0, 0.35); }
   .play {
     display: inline-flex;
