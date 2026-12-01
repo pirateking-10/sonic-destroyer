@@ -4,7 +4,7 @@
  * 1. The face appears in the centre of the screen.
  * 2. It nods slowly and blinks once, like a calm smile.
  * 3. It settles, then fades out.
- * 4. The home page slides and fades in.
+ * 4. The home page sections slide and fade in, one after another.
  *
  * Any click, key press, scroll or resize skips to the end.
  */
@@ -27,9 +27,38 @@ const T = {
   fadeOut: 3100,
   fadeOutDuration: 450,
   reveal: 3500,
-  revealStagger: 90,
-  revealDuration: 700,
 };
+
+// Home page sections: one after another, slow and soft.
+const REVEAL = {
+  stagger: 160,
+  duration: 1100,
+  distance: '14px',
+  easing: 'cubic-bezier(0.16, 1, 0.3, 1)', // long, gentle ease-out
+};
+
+/** Fade and slide each `.reveal` section in, one after the other. */
+function revealAnimations(startAt: number) {
+  return [...document.querySelectorAll<HTMLElement>('.reveal')].map((el, i) =>
+    el.animate(
+      [
+        { opacity: 0, transform: `translateY(${REVEAL.distance})` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: REVEAL.duration, delay: startAt + i * REVEAL.stagger, easing: REVEAL.easing, fill: 'both' },
+    ),
+  );
+}
+
+/** Used when the intro has already been seen this session. */
+export function revealPage() {
+  const root = document.documentElement;
+  const anims = revealAnimations(60);
+  Promise.allSettled(anims.map((a) => a.finished)).then(() => {
+    root.removeAttribute('data-reveal');
+    anims.forEach((a) => a.cancel());
+  });
+}
 
 export function playIntro() {
   const root = document.documentElement;
@@ -44,7 +73,6 @@ export function playIntro() {
   }
 
   const paths = [...face.querySelectorAll<SVGPathElement>('path')];
-  const reveals = [...document.querySelectorAll<HTMLElement>('.reveal')];
   const anims: Animation[] = [];
   const add = (a: Animation) => (anims.push(a), a);
 
@@ -122,18 +150,8 @@ export function playIntro() {
     }),
   );
 
-  // 4. The home page slides and fades in.
-  reveals.forEach((el, i) =>
-    add(
-      el.animate(
-        [
-          { opacity: 0, transform: 'translateY(12px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: T.revealDuration, delay: T.reveal + i * T.revealStagger, easing: EASE_OUT, fill: 'both' },
-      ),
-    ),
-  );
+  // 4. The home page sections come in one after another.
+  revealAnimations(T.reveal).forEach(add);
 
   // Skip on any intent to interact.
   const skip = () => anims.forEach((a) => a.finish());
@@ -144,6 +162,7 @@ export function playIntro() {
     // Hand back to plain CSS.
     events.forEach((e) => window.removeEventListener(e, skip));
     root.removeAttribute('data-intro');
+    root.removeAttribute('data-reveal');
     anims.forEach((a) => a.cancel());
   });
 }

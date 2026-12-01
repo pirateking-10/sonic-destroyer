@@ -14,18 +14,23 @@ const bookingHref =
 
 <BaseLayout>
   <!--
-    Decide before first paint whether the intro plays: once per browser session,
-    never for people who prefer reduced motion. The timeout is a safety net so the
-    page can never stay hidden if the script fails.
+    Decide before first paint what plays, so nothing flashes:
+    - data-reveal: sections fade in one after another (every visit);
+    - data-intro: the face intro first (once per browser session).
+    Neither plays for people who prefer reduced motion. The timeout is a safety net
+    so the page can never stay hidden if the script fails.
   -->
   <script is:inline slot="head">
     (function () {
       try {
-        if (sessionStorage.getItem('intro-seen')) return;
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var root = document.documentElement;
-        root.setAttribute('data-intro', '');
-        setTimeout(function () { root.removeAttribute('data-intro'); }, 9000);
+        root.setAttribute('data-reveal', '');
+        if (!sessionStorage.getItem('intro-seen')) root.setAttribute('data-intro', '');
+        setTimeout(function () {
+          root.removeAttribute('data-intro');
+          root.removeAttribute('data-reveal');
+        }, 9000);
       } catch (e) {}
     })();
   </script>
@@ -87,9 +92,11 @@ const bookingHref =
 </BaseLayout>
 
 <script>
-  import { playIntro } from '@/scripts/intro';
+  import { playIntro, revealPage } from '@/scripts/intro';
 
-  if (document.documentElement.hasAttribute('data-intro')) playIntro();
+  const root = document.documentElement;
+  if (root.hasAttribute('data-intro')) playIntro();
+  else if (root.hasAttribute('data-reveal')) revealPage();
 </script>
 
 <style>
@@ -171,7 +178,7 @@ const bookingHref =
   .intro { display: none; }
 
   :global(html[data-intro]) { overflow: hidden; }
-  :global(html[data-intro] .reveal) { opacity: 0; }
+  :global(html[data-reveal] .reveal) { opacity: 0; }
   :global(html[data-intro]) .intro {
     display: grid;
     place-items: center;
