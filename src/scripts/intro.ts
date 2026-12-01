@@ -1,38 +1,41 @@
 /**
  * Intro sequence for the home page.
  *
- * 1. The face draws itself, stroke by stroke, large and centred (~2s).
- * 2. A short pause.
- * 3. The face shrinks and glides to its place on the home page (FLIP).
- * 4. The rest of the page slides and fades in.
+ * 1. The face appears in the centre of the screen.
+ * 2. It nods slowly and blinks once, like a calm smile.
+ * 3. It settles, then fades out.
+ * 4. The home page slides and fades in.
  *
- * The logo is the real home-page element: it starts transformed to the intro
- * position and animates back to `transform: none`, so the end state is simply the
- * page as laid out by CSS. Any click, key press, scroll or resize skips to the end.
+ * Any click, key press, scroll or resize skips to the end.
  */
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const EASE_IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
-const EASE_DRAW = 'cubic-bezier(0.45, 0, 0.2, 1)';
+const EASE_IN_OUT = 'cubic-bezier(0.45, 0, 0.55, 1)';
 
-/** Intro size of the face: 200px, but never more than half the screen width. */
-const introSize = (vw: number) => Math.min(200, vw * 0.5);
+// Stroke order in the artwork (see Logo.astro).
+const MOUTH = 0;
+const EYES = [1, 2];
 
 // Timeline (ms).
 const T = {
-  drawTotal: 2000, // whole drawing, first stroke to last
-  drawDuration: 900, // each stroke
-  hold: 1000, // pause once drawn
-  moveDuration: 950,
-  revealOverlap: 250, // page starts appearing this long before the face lands
+  appear: 0,
+  appearDuration: 700,
+  nod: 600, // starts while it is still settling in
+  nodDuration: 2200,
+  blink: 1500, // at the bottom of the nod
+  blinkDuration: 320,
+  fadeOut: 3100,
+  fadeOutDuration: 450,
+  reveal: 3500,
   revealStagger: 90,
   revealDuration: 700,
 };
 
-export async function playIntro() {
+export function playIntro() {
   const root = document.documentElement;
-  const logo = document.querySelector<HTMLElement>('.hero-logo');
-  if (!logo) return root.removeAttribute('data-intro');
+  const overlay = document.querySelector<HTMLElement>('.intro');
+  const face = overlay?.querySelector<SVGSVGElement>('svg');
+  if (!overlay || !face) return root.removeAttribute('data-intro');
 
   try {
     sessionStorage.setItem('intro-seen', '1');
@@ -40,49 +43,86 @@ export async function playIntro() {
     /* private mode: the intro may replay, which is fine */
   }
 
-  const paths = [...logo.querySelectorAll<SVGPathElement>('path')];
+  const paths = [...face.querySelectorAll<SVGPathElement>('path')];
   const reveals = [...document.querySelectorAll<HTMLElement>('.reveal')];
-
-  // Home position (no transform applied yet) → centre of the screen.
-  const vw = document.documentElement.clientWidth;
-  const vh = window.innerHeight;
-  const L = logo.getBoundingClientRect();
-  const from = `translate(${vw / 2 - (L.left + L.width / 2)}px, ${vh / 2 - (L.top + L.height / 2)}px) scale(${introSize(vw) / L.width})`;
-  logo.style.transform = from;
-
   const anims: Animation[] = [];
   const add = (a: Animation) => (anims.push(a), a);
 
-  // 1. Draw the face.
-  const stagger = paths.length > 1 ? (T.drawTotal - T.drawDuration) / (paths.length - 1) : 0;
-  paths.forEach((path, i) => {
-    const length = path.getTotalLength();
-    path.style.strokeDasharray = `${length}`;
-    add(
-      path.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }], {
-        duration: T.drawDuration,
-        delay: i * stagger,
-        easing: EASE_DRAW,
-        fill: 'both',
-      }),
-    );
+  // Pivot the head around the neck; scale eyes and mouth around their own centres.
+  face.style.transformOrigin = '45% 95%';
+  paths.forEach((p) => {
+    p.style.transformBox = 'fill-box';
+    p.style.transformOrigin = 'center';
   });
 
   root.setAttribute('data-intro', 'play');
 
-  // 2–3. Pause, then move to the home position.
-  const moveAt = T.drawTotal + T.hold;
+  // 1. Appear.
   add(
-    logo.animate([{ transform: from }, { transform: 'none' }], {
-      duration: T.moveDuration,
-      delay: moveAt,
-      easing: EASE_IN_OUT,
+    face.animate(
+      [
+        { opacity: 0, scale: '0.94' },
+        { opacity: 1, scale: '1' },
+      ],
+      { duration: T.appearDuration, delay: T.appear, easing: EASE_OUT, fill: 'both' },
+    ),
+  );
+
+  // 2. One slow, gentle nod: down, a touch past centre on the way up, settle.
+  add(
+    face.animate(
+      [
+        { rotate: '0deg', translate: '0 0' },
+        { rotate: '5deg', translate: '0 1.5%', offset: 0.42 },
+        { rotate: '-1deg', translate: '0 -0.3%', offset: 0.78 },
+        { rotate: '0deg', translate: '0 0' },
+      ],
+      { duration: T.nodDuration, delay: T.nod, easing: EASE_IN_OUT, fill: 'both' },
+    ),
+  );
+
+  // Blink: the closed eyes squeeze a little, once.
+  EYES.forEach((i) => {
+    const eye = paths[i];
+    if (!eye) return;
+    add(
+      eye.animate(
+        [
+          { scale: '1 1' },
+          { scale: '1.04 0.55', offset: 0.4 },
+          { scale: '1 1' },
+        ],
+        { duration: T.blinkDuration, delay: T.blink, easing: EASE_IN_OUT, fill: 'both' },
+      ),
+    );
+  });
+
+  // The smile widens slightly with the blink, then relaxes.
+  const mouth = paths[MOUTH];
+  if (mouth) {
+    add(
+      mouth.animate(
+        [
+          { scale: '1 1' },
+          { scale: '1.06 1.12', offset: 0.5 },
+          { scale: '1 1' },
+        ],
+        { duration: 1400, delay: T.blink - 300, easing: EASE_IN_OUT, fill: 'both' },
+      ),
+    );
+  }
+
+  // 3. Fade out.
+  add(
+    overlay.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: T.fadeOutDuration,
+      delay: T.fadeOut,
+      easing: 'ease-in',
       fill: 'forwards',
     }),
   );
 
-  // 4. Everything else slides and fades in.
-  const revealAt = moveAt + T.moveDuration - T.revealOverlap;
+  // 4. The home page slides and fades in.
   reveals.forEach((el, i) =>
     add(
       el.animate(
@@ -90,7 +130,7 @@ export async function playIntro() {
           { opacity: 0, transform: 'translateY(12px)' },
           { opacity: 1, transform: 'none' },
         ],
-        { duration: T.revealDuration, delay: revealAt + i * T.revealStagger, easing: EASE_OUT, fill: 'both' },
+        { duration: T.revealDuration, delay: T.reveal + i * T.revealStagger, easing: EASE_OUT, fill: 'both' },
       ),
     ),
   );
@@ -100,12 +140,10 @@ export async function playIntro() {
   const events = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'resize'] as const;
   events.forEach((e) => window.addEventListener(e, skip, { passive: true }));
 
-  await Promise.allSettled(anims.map((a) => a.finished));
-
-  // Hand back to plain CSS.
-  events.forEach((e) => window.removeEventListener(e, skip));
-  root.removeAttribute('data-intro');
-  logo.style.transform = '';
-  paths.forEach((p) => (p.style.strokeDasharray = ''));
-  anims.forEach((a) => a.cancel());
+  Promise.allSettled(anims.map((a) => a.finished)).then(() => {
+    // Hand back to plain CSS.
+    events.forEach((e) => window.removeEventListener(e, skip));
+    root.removeAttribute('data-intro');
+    anims.forEach((a) => a.cancel());
+  });
 }

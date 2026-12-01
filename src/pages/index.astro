@@ -6,6 +6,8 @@ import { site } from '@/lib/site';
 
 const projects = await getProjects();
 
+const HOME_LOGO_SIZE = 96;
+
 const bookingHref =
   site.bookingUrl || `mailto:${site.email}?subject=${encodeURIComponent('Let’s schedule a call')}`;
 ---
@@ -30,7 +32,7 @@ const bookingHref =
 
   <div class="page">
     <header class="block hero">
-      <Logo class="hero-logo" />
+      <Logo class="hero-logo reveal" size={HOME_LOGO_SIZE} />
       <div class="block reveal">
         <h1>{site.name}</h1>
         <p class="muted">
@@ -78,6 +80,10 @@ const bookingHref =
     </section>
   </div>
 
+  <!-- Intro: only rendered visible while html[data-intro] is set. -->
+  <div class="intro" aria-hidden="true">
+    <Logo class="intro-logo" size={200} decorative />
+  </div>
 </BaseLayout>
 
 <script>
@@ -153,9 +159,27 @@ const bookingHref =
   .links a { text-decoration: none; transition: color 150ms ease; }
   .links a:hover { color: var(--color-fg); text-decoration: underline; }
 
-  /* ---------- Intro states (html[data-intro] is set before first paint) ---------- */
+  /*
+    Optical alignment for the 96px face (measured from the drawn ink, not the box):
+    - the nose tip sits 12px inside the box, so pull it left to line up with the text;
+    - the drawing has ~18px of empty space below it, so the visible gap to the name
+      matches the 40px rhythm between sections.
+  */
+  .hero :global(.hero-logo) { margin: 0 0 -18px -12px; }
+
+  /* ---------- Intro (html[data-intro] is set before first paint) ---------- */
+  .intro { display: none; }
+
   :global(html[data-intro]) { overflow: hidden; }
-  :global(html[data-intro]) .reveal { opacity: 0; }
-  /* Until the script has measured and positioned the face, keep it hidden. */
-  :global(html[data-intro='']) .hero-logo { opacity: 0; }
+  :global(html[data-intro] .reveal) { opacity: 0; }
+  :global(html[data-intro]) .intro {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: var(--color-bg);
+  }
+  /* Hidden until the script starts the sequence. */
+  :global(html[data-intro='']) .intro :global(.intro-logo) { opacity: 0; }
 </style>

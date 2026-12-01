@@ -1,14 +1,25 @@
 ---
-// The hand-drawn face. Inlined (not <img>) so each stroke can be animated.
-import svg from '@/assets/logo.svg?raw';
+// The hand-drawn face. Inlined (not <img>) so its strokes can be animated.
+// Stroke order in the artwork: 0 mouth, 1–2 closed eyes, 3 hair, 4 face and nose, 5 ear.
+import rawSvg from '@/assets/logo.svg?raw';
 
 interface Props {
   class?: string;
+  /** Box size in px. The artwork is drawn for 64px and scales from there. */
+  size?: number;
+  /** Decorative copies (e.g. the intro) are hidden from screen readers. */
+  decorative?: boolean;
 }
-const { class: className } = Astro.props;
+const { class: className, size = 64, decorative = false } = Astro.props;
+
+// Figma's layer ids ("Group 8", "Vector 6"…) would clash when the logo appears twice.
+const svg = rawSvg.replace(/\s+id="[^"]*"/g, '');
+const a11y = decorative
+  ? { 'aria-hidden': 'true' as const }
+  : { role: 'img' as const, 'aria-label': 'Aamir Zoomkawala’s logo: a hand-drawn face' };
 ---
 
-<span class:list={['logo', className]} role="img" aria-label="Aamir Zoomkawala’s logo: a hand-drawn face">
+<span class:list={['logo', className]} style={`--logo-size: ${size}px; --logo-scale: ${size / 64}`} {...a11y}>
   <span class="logo-art" aria-hidden="true" set:html={svg} />
 </span>
 
@@ -16,16 +27,17 @@ const { class: className } = Astro.props;
   .logo {
     position: relative;
     display: block;
-    width: 64px;
-    height: 64px;
+    width: var(--logo-size);
+    height: var(--logo-size);
   }
-  /* Matches the Figma frame: artwork centred and rotated −5° in a 64px box. */
+  /* Matches the Figma frame: artwork centred and rotated −5° in its box. */
   .logo-art {
     position: absolute;
     left: 50%;
     top: 50%;
     translate: calc(-50% - 0.71px) calc(-50% + 0.06px);
     rotate: -5deg;
+    scale: var(--logo-scale);
   }
   .logo-art :global(svg) {
     display: block;
