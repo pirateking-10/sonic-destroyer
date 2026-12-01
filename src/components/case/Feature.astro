@@ -1,16 +1,18 @@
 ---
 /** A design highlight: visual, then a short title beside its explanation. */
 import Media from './Media.astro';
+import type { ImageMetadata } from 'astro';
 
 interface Props {
   title: string;
-  visual: string; // label for the empty asset block
+  visual: string; // alt text for the image, or the empty block's label
+  src?: ImageMetadata;
 }
-const { title, visual } = Astro.props;
+const { title, visual, src } = Astro.props;
 ---
 
 <div class="feature">
-  <Media label={visual} />
+  <Media label={visual} src={src} />
   <div class="text narrow" data-reveal>
     <h3>{title}</h3>
     <div class="body"><slot /></div>

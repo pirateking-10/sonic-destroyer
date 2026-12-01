@@ -16,6 +16,7 @@ import Media from '@/components/case/Media.astro';
 import Metrics from '@/components/case/Metrics.astro';
 import Feature from '@/components/case/Feature.astro';
 import overviewImage from '@/assets/projects/ledger-stax/overview.png';
+import designSystemImage from '@/assets/projects/ledger-stax/design-system.png';
 
 <Cover title="Ledger Stax" youtubeId="Ct0x31vhORY" />
 
@@ -68,5 +69,13 @@ import overviewImage from '@/assets/projects/ledger-stax/overview.png';
 
   <Feature title="Users as ambassadors" visual="Lock screen customisation">
     <p>We wanted owners to become the product’s biggest ambassadors. A personal device name on the side screen and custom lock screens — from their photos or the NFTs they own — make every Stax feel like theirs.</p>
+  </Feature>
+
+  <Feature
+    title="Empowering internal stakeholders"
+    visual="Pages from the Stax design system: off and locked states, Ledger Moments in Latin and non-Latin scripts, keyboards for naming the device and entering recovery words, and PIN screens."
+    src={designSystemImage}
+  >
+    <p>The final step: a design system for everyone building Stax — firmware and software engineers, product managers, designers, marketers and executives. It let them explore the experience, experiment and bring their own ideas to the table.</p>
   </Feature>
 </Section>
