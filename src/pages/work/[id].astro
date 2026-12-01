@@ -67,12 +67,16 @@ const { title, summary, template } = project.data;
 <style>
   .shell {
     /* Figma: 1040px frame, 24px gutters → 992px content */
-    --case-gap: clamp(72px, 10vw, 140px);
-    --case-h2: clamp(30px, 3.6vw, 48px);
+    --case-gap: clamp(72px, 9vw, 160px);
+    --case-h2: clamp(30px, 3.2vw, 56px);
+    /* Text grows with the visuals on large screens */
+    --case-body: clamp(18px, 1.2vw, 22px);
+    --case-body-lh: 1.6;
+    --case-h3: clamp(26px, 2.4vw, 44px);
     --case-placeholder: #f7f7f7;
-    max-width: 1400px; /* visuals up to 1320px wide */
+    max-width: 1800px; /* visuals up to ~1700px wide */
     margin-inline: auto;
-    padding-inline: clamp(16px, 3vw, 40px);
+    padding-inline: clamp(16px, 3vw, 48px);
   }
 
   /* Text sits inside the visuals' width with a 10% inset on each side. */

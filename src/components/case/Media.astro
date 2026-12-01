@@ -24,10 +24,10 @@ const { label, src, caption, href, cta = 'Click to play' } = Astro.props;
         class="image"
         src={src}
         alt={label}
-        widths={[640, 960, 1320, 1980]}
-        sizes="(max-width: 1400px) calc(100vw - 32px), 1320px"
+        widths={[750, 1080, 1440, 1920, 2400, 2880]}
+        sizes="(max-width: 1800px) calc(100vw - 6vw), 1704px"
         format="webp"
-        quality={82}
+        quality={90}
       />
     ) : href ? (
       <a class="frame" href={href} target="_blank" rel="noopener" aria-label={`${cta}: ${label}`}>
