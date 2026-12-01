@@ -70,13 +70,13 @@ const { title, summary, template } = project.data;
     --case-gap: clamp(56px, 8vw, 80px);
     --case-h2: clamp(28px, 4vw, 40px);
     --case-placeholder: #f7f7f7;
-    max-width: 1040px;
+    max-width: 1280px;
     margin-inline: auto;
-    padding-inline: clamp(16px, 2.4vw, 24px);
+    padding-inline: clamp(16px, 3vw, 40px);
   }
 
-  /* Shared case-study type (Figma: 1040 frame; text 800 wide, visuals 960 wide) */
-  .shell :global(.narrow) { width: min(800px, 100%); }
+  /* Shared case-study type: content runs the full 1200px; long text keeps a readable measure */
+  .shell :global(.narrow) { width: 100%; }
   .shell :global(.headline) {
     font-size: var(--case-h2);
     line-height: 1.2;

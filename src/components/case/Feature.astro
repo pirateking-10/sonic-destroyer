@@ -20,8 +20,8 @@ const { title, visual } = Astro.props;
 <style>
   .feature { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 40px; }
   .text { display: flex; gap: 56px; align-items: flex-start; }
-  h3 { width: 240px; flex-shrink: 0; font-size: 28px; line-height: 36px; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; }
-  .body { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  h3 { width: 320px; flex-shrink: 0; font-size: 28px; line-height: 36px; font-weight: 500; letter-spacing: -0.05em; text-wrap: balance; }
+  .body { flex: 1; max-width: 680px; display: flex; flex-direction: column; gap: 16px; }
   .body :global(p) { font-size: 16px; line-height: 24px; letter-spacing: -0.03em; text-wrap: pretty; }
   @media (max-width: 720px) {
     .text { flex-direction: column; gap: 16px; }

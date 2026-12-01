@@ -43,11 +43,11 @@ const { title, items, aside } = Astro.props;
 <style>
   .metrics { display: flex; flex-direction: column; gap: 64px; }
   .row { display: flex; gap: 80px; align-items: flex-start; }
-  dl { flex: 1; display: flex; flex-direction: column; gap: 32px; margin: 0; max-width: 480px; }
+  dl { flex: 1; display: flex; flex-direction: column; gap: 32px; margin: 0; max-width: 680px; }
   .metric { display: flex; flex-direction: column; gap: 4px; }
   dt { font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -0.05em; }
   dd { margin: 0; font-size: 18px; line-height: 28px; letter-spacing: -0.03em; text-wrap: pretty; }
-  aside { display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; }
+  aside { display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; width: 280px; margin-left: auto; }
   ul { list-style: none; padding: 0; }
   li { font-size: 18px; line-height: 32px; letter-spacing: -0.03em; white-space: nowrap; }
   a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
@@ -55,5 +55,6 @@ const { title, items, aside } = Astro.props;
   a svg { opacity: 0.5; }
   @media (max-width: 720px) {
     .row { flex-direction: column; gap: 48px; }
+    aside { width: auto; margin-left: 0; }
   }
 </style>

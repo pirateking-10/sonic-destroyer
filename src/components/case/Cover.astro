@@ -11,9 +11,8 @@ import { url } from '@/lib/projects';
 interface Props {
   title: string;
   youtubeId: string;
-  watchLabel?: string;
 }
-const { title, youtubeId, watchLabel = 'Watch the 30-second unveil video' } = Astro.props;
+const { title, youtubeId } = Astro.props;
 
 // YouTube's alternative frame 1 (a dark close-up) sits better behind the title than the default.
 const poster = `https://i.ytimg.com/vi/${youtubeId}/maxres1.jpg`;
@@ -39,14 +38,39 @@ const embed =
 
   <h1 class="title">{title}</h1>
 
-  <a class="watch" href={`https://www.youtube.com/watch?v=${youtubeId}`} target="_blank" rel="noopener">
-    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#fff" /><path d="M13 10.5v11l9-5.5-9-5.5z" fill="#000019" /></svg>
-    {watchLabel}<span class="visually-hidden"> with sound, on YouTube (opens in a new tab)</span>
+  <a class="scroll-cue" href="#overview" aria-label="Scroll to the overview">
+    <span>Scroll</span>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
   </a>
 </header>
 
 <script>
   const cover = document.querySelector<HTMLElement>('[data-cover]');
+
+  // After a beat, the big centred title shrinks and glides to the top left (FLIP),
+  // then the scroll cue appears. With reduced motion it simply docks straight away.
+  const DOCK_AFTER = 2500;
+  const title = cover?.querySelector<HTMLElement>('.title');
+  if (cover && title) {
+    const dock = () => {
+      if (cover.classList.contains('is-docked')) return;
+      const first = title.getBoundingClientRect();
+      cover.classList.add('is-docked');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const last = title.getBoundingClientRect();
+      title.animate(
+        [
+          { transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width})` },
+          { transform: 'none' },
+        ],
+        { duration: 1100, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+      );
+    };
+    const timer = setTimeout(dock, DOCK_AFTER);
+    // Scrolling away early docks it at once, so the title never moves while out of view.
+    window.addEventListener('scroll', () => { if (scrollY > 40) { clearTimeout(timer); dock(); } }, { passive: true });
+  }
+
   const slot = cover?.querySelector<HTMLElement>('[data-embed]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -140,31 +164,47 @@ const embed =
     text-shadow: 0 0 80px rgba(0, 0, 25, 0.35);
   }
 
-  .watch {
+  /* Docked: small, top left, under the back link */
+  .title { transform-origin: top left; }
+  .cover:global(.is-docked) .title {
+    position: absolute;
+    left: clamp(16px, 2.4vw, 24px);
+    top: 64px;
+    margin: 0;
+    font-size: clamp(28px, 3vw, 44px);
+    text-align: left;
+    text-shadow: none;
+  }
+
+  .scroll-cue {
     position: absolute;
     z-index: 2;
     left: 50%;
-    bottom: 136px; /* sits above the section tabs */
+    bottom: 128px; /* just above the section tabs */
     translate: -50% 0;
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 12px 20px 12px 12px;
-    border-radius: 120px;
-    background: rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: #fff;
-    font-size: 16px;
-    white-space: nowrap;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    text-decoration-color: rgba(255, 255, 255, 0.5);
-    transition: background 200ms ease;
+    gap: 2px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 800ms ease 600ms, color 150ms ease;
   }
-  .watch:hover { background: rgba(255, 255, 255, 0.26); }
-
+  .cover:global(.is-docked) .scroll-cue { opacity: 1; }
+  .scroll-cue:hover { color: #fff; }
+  .scroll-cue svg { animation: bob 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); opacity: 0.6; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue svg { animation: none; }
+  }
   @media (max-width: 560px) {
-    .watch { font-size: 14px; bottom: 112px; }
+    .scroll-cue { bottom: 108px; }
   }
 </style>
