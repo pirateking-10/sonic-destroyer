@@ -112,8 +112,8 @@ const { tabs } = Astro.props;
     top: 16px;
     z-index: 5;
     align-self: center;
-    margin-top: calc(-1 * (var(--case-gap) + 96px)); /* sit 40px above the cover's bottom edge */
-    margin-bottom: 40px;
+    margin-top: calc(-1 * (var(--case-gap) + 120px)); /* sit 64px above the cover's bottom edge */
+    margin-bottom: 64px;
     padding: 6px;
     border-radius: 999px;
     background: var(--glass-tint);
@@ -146,7 +146,7 @@ const { tabs } = Astro.props;
 
   .indicator {
     position: absolute;
-    left: 0;
+    left: 6px; /* = the bar's inner padding; offsets are measured from the list */
     top: 6px;
     bottom: 6px;
     width: 0;
