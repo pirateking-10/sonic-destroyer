@@ -67,16 +67,19 @@ const { title, summary, template } = project.data;
 <style>
   .shell {
     /* Figma: 1040px frame, 24px gutters → 992px content */
-    --case-gap: clamp(56px, 8vw, 80px);
-    --case-h2: clamp(28px, 4vw, 40px);
+    --case-gap: clamp(72px, 10vw, 140px);
+    --case-h2: clamp(30px, 3.6vw, 48px);
     --case-placeholder: #f7f7f7;
-    max-width: 1280px;
+    max-width: 1400px; /* visuals up to 1320px wide */
     margin-inline: auto;
     padding-inline: clamp(16px, 3vw, 40px);
   }
 
-  /* Shared case-study type: content runs the full 1200px; long text keeps a readable measure */
-  .shell :global(.narrow) { width: 100%; }
+  /* Text sits inside the visuals' width with a 10% inset on each side. */
+  .shell :global(.narrow) { width: 100%; padding-inline: 10%; }
+  @media (max-width: 720px) {
+    .shell :global(.narrow) { padding-inline: 0; }
+  }
   .shell :global(.headline) {
     font-size: var(--case-h2);
     line-height: 1.2;

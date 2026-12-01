@@ -41,15 +41,15 @@ const { title, items, aside } = Astro.props;
 </div>
 
 <style>
-  .metrics { display: flex; flex-direction: column; gap: 64px; }
+  .metrics { display: flex; flex-direction: column; gap: 72px; }
   .row { display: flex; gap: 80px; align-items: flex-start; }
-  dl { flex: 1; display: flex; flex-direction: column; gap: 32px; margin: 0; max-width: 680px; }
-  .metric { display: flex; flex-direction: column; gap: 4px; }
-  dt { font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -0.05em; }
-  dd { margin: 0; font-size: 18px; line-height: 28px; letter-spacing: -0.03em; text-wrap: pretty; }
+  dl { flex: 1; display: flex; flex-direction: column; gap: 48px; margin: 0; max-width: 680px; }
+  .metric { display: flex; flex-direction: column; gap: 8px; }
+  dt { font-size: clamp(30px, 3vw, 40px); line-height: 1.2; font-weight: 500; letter-spacing: -0.05em; }
+  dd { margin: 0; font-size: 20px; line-height: 32px; letter-spacing: -0.03em; text-wrap: pretty; }
   aside { display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; width: 280px; margin-left: auto; }
   ul { list-style: none; padding: 0; }
-  li { font-size: 18px; line-height: 32px; letter-spacing: -0.03em; white-space: nowrap; }
+  li { font-size: 20px; line-height: 36px; letter-spacing: -0.03em; white-space: nowrap; }
   a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
   a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   a svg { opacity: 0.5; }

@@ -19,13 +19,13 @@ const { title, aside } = Astro.props;
 </div>
 
 <style>
-  .intro { display: flex; flex-direction: column; gap: 40px; }
+  .intro { display: flex; flex-direction: column; gap: 56px; }
   .row { display: flex; gap: 64px; align-items: flex-start; }
-  .body { flex: 1; max-width: 680px; display: flex; flex-direction: column; gap: 28px; }
-  .body :global(p) { font-size: 18px; line-height: 28px; letter-spacing: -0.03em; text-wrap: pretty; }
+  .body { flex: 1; max-width: 680px; display: flex; flex-direction: column; gap: 32px; }
+  .body :global(p) { font-size: 20px; line-height: 32px; letter-spacing: -0.025em; text-wrap: pretty; }
   aside { display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; width: 280px; margin-left: auto; }
   ul { list-style: none; padding: 0; }
-  li { font-size: 18px; line-height: 32px; letter-spacing: -0.03em; white-space: nowrap; }
+  li { font-size: 20px; line-height: 36px; letter-spacing: -0.03em; white-space: nowrap; }
   @media (max-width: 720px) {
     .row { flex-direction: column; gap: 40px; }
     aside { width: auto; margin-left: 0; }
