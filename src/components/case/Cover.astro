@@ -21,6 +21,7 @@ const embed =
   new URLSearchParams({
     autoplay: '1', mute: '1', loop: '1', playlist: youtubeId, controls: '0',
     playsinline: '1', rel: '0', disablekb: '1', iv_load_policy: '3', modestbranding: '1',
+    enablejsapi: '1',
   }).toString();
 ---
 
@@ -75,6 +76,15 @@ const embed =
     window.addEventListener('scroll', () => { if (scrollY > 40) { clearTimeout(timer); dock(); } }, { passive: true });
   }
 
+  // The scroll cue glides down rather than jumping.
+  cover?.querySelector<HTMLAnchorElement>('.scroll-cue')?.addEventListener('click', (e) => {
+    const target = document.getElementById('overview');
+    if (!target) return;
+    e.preventDefault();
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  });
+
   const slot = cover?.querySelector<HTMLElement>('[data-embed]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -86,8 +96,28 @@ const embed =
       iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
       iframe.tabIndex = -1;
       iframe.setAttribute('aria-hidden', 'true');
-      // Fade in once YouTube has had a moment to start, so its loading UI never shows.
-      iframe.addEventListener('load', () => setTimeout(() => cover.classList.add('is-playing'), 1200));
+      // Talk to the player directly: ask it (muted) to play, and only fade the video
+      // in once YouTube reports it is actually playing. If a phone blocks autoplay,
+      // the still frame simply stays, instead of YouTube's play button showing.
+      const send = (func: string) =>
+        iframe.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+      window.addEventListener('message', (e) => {
+        if (e.source !== iframe.contentWindow || typeof e.data !== 'string') return;
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg?.info?.playerState === 1 && !cover.classList.contains('is-playing')) {
+            setTimeout(() => cover.classList.add('is-playing'), 400);
+          }
+        } catch { /* not a player message */ }
+      });
+      iframe.addEventListener('load', () => {
+        iframe.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 'cover' }), '*');
+        send('mute');
+        send('playVideo');
+        // Retry a couple of times: some phones only accept play once the player is ready.
+        setTimeout(() => { send('mute'); send('playVideo'); }, 1200);
+        setTimeout(() => { send('mute'); send('playVideo'); }, 3000);
+      });
       slot.appendChild(iframe);
     };
     if (document.readyState === 'complete') start();

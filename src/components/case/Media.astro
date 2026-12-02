@@ -13,11 +13,13 @@ interface Props {
   caption?: string;
   href?: string;
   cta?: string;
+  /** Optional taller crop on phones, e.g. '4 / 5' (the image fills it, centred). */
+  mobileAspect?: string;
 }
-const { label, src, caption, href, cta = 'Click to play' } = Astro.props;
+const { label, src, caption, href, cta = 'Click to play', mobileAspect } = Astro.props;
 ---
 
-<figure class="media" data-reveal>
+<figure class:list={['media', { 'has-mobile-crop': mobileAspect }]} style={mobileAspect ? `--mobile-aspect: ${mobileAspect}` : undefined} data-reveal>
   {
     src ? (
       <Image
@@ -25,7 +27,7 @@ const { label, src, caption, href, cta = 'Click to play' } = Astro.props;
         src={src}
         alt={label}
         widths={[750, 1080, 1440, 1920, 2400, 2880, 3400]}
-        sizes="(max-width: 1800px) calc(100vw - 6vw), 1704px"
+        sizes={mobileAspect ? "(max-width: 720px) 220vw, (max-width: 1800px) 94vw, 1704px" : "(max-width: 1800px) calc(100vw - 6vw), 1704px"}
         format="webp"
         quality={90}
       />
@@ -67,6 +69,9 @@ const { label, src, caption, href, cta = 'Click to play' } = Astro.props;
     text-decoration: none;
   }
   .image { width: 100%; height: auto; border-radius: var(--asset-radius); background: var(--case-placeholder); }
+  @media (max-width: 720px) {
+    .has-mobile-crop .image { aspect-ratio: var(--mobile-aspect); object-fit: cover; object-position: 45% 50%; }
+  }
   .label { font-size: 18px; line-height: 28px; letter-spacing: -0.03em; color: rgba(0, 0, 0, 0.35); }
   .play {
     display: inline-flex;
