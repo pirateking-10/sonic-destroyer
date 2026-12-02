@@ -15,8 +15,10 @@ import Intro from '@/components/case/Intro.astro';
 import Media from '@/components/case/Media.astro';
 import Metrics from '@/components/case/Metrics.astro';
 import Feature from '@/components/case/Feature.astro';
-import overviewImage from '@/assets/projects/ledger-stax/overview.png';
+import overviewImage from '@/assets/projects/ledger-stax/overview.jpg';
 import designSystemImage from '@/assets/projects/ledger-stax/design-system.png';
+import DeviceCarousel from '@/components/case/DeviceCarousel.astro';
+import { onboarding } from '@/assets/projects/ledger-stax/onboarding';
 
 <Cover title="Ledger Stax" youtubeId="Ct0x31vhORY" />
 
@@ -36,7 +38,7 @@ import designSystemImage from '@/assets/projects/ledger-stax/design-system.png';
     <p>Every pattern spanned the device and the Ledger Live app, from securing the 24-word recovery phrase to approving a payment.</p>
   </Intro>
 
-  <Media src={overviewImage} label="Dozens of Ledger Stax screens laid out in a grid: transaction reviews, hold-to-sign confirmations and signed states for Bitcoin, Ethereum and Solana." />
+  <Media src={overviewImage} label="Hands holding Ledger Stax showing “Transaction signed”, next to a phone showing “Transaction sent” in Ledger Live." />
 </Section>
 
 <Section id="results" label="Results">
@@ -60,6 +62,7 @@ import designSystemImage from '@/assets/projects/ledger-stax/design-system.png';
 
 <Section id="design" label="Design">
   <Feature title="Simplifying web3 for newcomers" visual="Onboarding">
+    <DeviceCarousel slot="visual" label="Ledger Stax onboarding, screen by screen" slides={onboarding} />
     <p>A step-by-step, chat-like onboarding that introduces one idea at a time. Inspired by classic Nintendo games, people tap to read on, so new concepts never arrive all at once.</p>
   </Feature>
 

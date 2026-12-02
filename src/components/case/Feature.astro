@@ -12,7 +12,7 @@ const { title, visual, src } = Astro.props;
 ---
 
 <div class="feature">
-  <Media label={visual} src={src} />
+  {Astro.slots.has('visual') ? <slot name="visual" /> : <Media label={visual} src={src} />}
   <div class="text narrow" data-reveal>
     <h3>{title}</h3>
     <div class="body"><slot /></div>
