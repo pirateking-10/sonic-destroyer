@@ -4,7 +4,8 @@
  * "intro" (first visit this session):
  *   1. "Aamir Zoomkawala" and "Product designer" drop in letter by letter (as on jashsak.com).
  *   2. The title and every letter but the A and the Z vanish in a soft "poof".
- *   3. A and Z slide together into "AZ", then rise into the header.
+ *   3. At the same time, A and Z glide together into "AZ"; it rests mid-screen,
+ *      then eases up into the header.
  *   4. The screen switches on like an old TV: a bright line, opening to the full
  *      screen, then the glow fades and the content appears.
  *   5. The project cards land like stickers, one after another.
@@ -89,7 +90,7 @@ export async function playHome(mode: 'intro' | 'quick') {
         ),
       );
     poof(titleChars, t, 160);
-    poof(drop, t + 60, 220);
+    poof(drop, t, 260);
 
     // 3. A and Z come together at the centre, then rise into the header's "AZ".
     const headA = q('.az-a')!.getBoundingClientRect();
@@ -101,25 +102,35 @@ export async function playHome(mode: 'intro' | 'quick') {
     const meetZ = `translate(${headZ.left - z.left}px, 0px)`;
     const homeA = `translate(${headA.left - a.left}px, ${-lift}px)`;
     const homeZ = `translate(${headZ.left - z.left}px, ${-lift}px)`;
-    const meetAt = t + 650;
-    const riseAt = meetAt + 850;
+    // A and Z glide together while the other letters vanish, in one movement;
+    // "AZ" rests in the middle, then eases up into the header.
+    const MEET = 900; // glide together
+    const HOLD = 700; // pause on "AZ"
+    const RISE = 1000; // ease up
+    const meetAt = t;
+    const riseAt = meetAt + MEET + HOLD;
     for (const [el, meet, home] of [
       [keepA, meetA, homeA],
       [keepZ, meetZ, homeZ],
     ] as const) {
       add(
-        el.animate(
-          [
-            { transform: 'none', offset: 0 },
-            { transform: meet, offset: 0.45 },
-            { transform: meet, offset: 0.55 },
-            { transform: home, offset: 1 },
-          ],
-          { duration: riseAt + 800 - meetAt, delay: meetAt, easing: EASE_IN_OUT, fill: 'forwards' },
-        ),
+        el.animate([{ transform: 'none' }, { transform: meet }], {
+          duration: MEET,
+          delay: meetAt,
+          easing: EASE_IN_OUT,
+          fill: 'both',
+        }),
+      );
+      add(
+        el.animate([{ transform: meet }, { transform: home }], {
+          duration: RISE,
+          delay: riseAt,
+          easing: EASE_OUT_SOFT,
+          fill: 'forwards',
+        }),
       );
     }
-    t = riseAt + 800;
+    t = riseAt + RISE;
     await wait(t);
     // Hand over to the real header logo.
     az.style.opacity = '1';
