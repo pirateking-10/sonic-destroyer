@@ -3,7 +3,7 @@
  *
  * "intro" (first visit this session):
  *   1. "Aamir Zoomkawala" and "Product designer" drop in letter by letter (as on jashsak.com).
- *   2. The title and every letter but the A and the Z drop away.
+ *   2. The title and every letter but the A and the Z vanish in a soft "poof".
  *   3. A and Z slide together into "AZ", then rise into the header.
  *   4. The screen switches on like an old TV: a bright line, opening to the full
  *      screen, then the glow fades and the content appears.
@@ -14,8 +14,8 @@
  */
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const EASE_OUT_SOFT = 'cubic-bezier(0.16, 1, 0.3, 1)'; // long, gentle settle
 const EASE_IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
-const EASE_IN = 'cubic-bezier(0.55, 0, 1, 0.45)';
 const SETTLE = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
 
 export async function playHome(mode: 'intro' | 'quick') {
@@ -63,32 +63,33 @@ export async function playHome(mode: 'intro' | 'quick') {
         add(
           ch.animate(
             [
-              { opacity: 0, transform: 'translateY(-0.7em)' },
-              { opacity: 1, transform: 'none' },
+              { opacity: 0, transform: 'translateY(-0.45em)', filter: 'blur(3px)' },
+              { opacity: 1, transform: 'none', filter: 'blur(0)' },
             ],
-            { duration: 650, delay: start + i * stagger, easing: EASE_OUT, fill: 'both' },
+            { duration: 1100, delay: start + i * stagger, easing: EASE_OUT_SOFT, fill: 'both' },
           ),
         ),
       );
-    dropIn(nameChars, 150, 38);
-    dropIn(titleChars, 650, 22);
+    dropIn(nameChars, 150, 45);
+    dropIn(titleChars, 750, 24);
 
-    // 2. Everything but A and Z drops away.
-    t = 2600;
-    const dropOut = (chars: HTMLElement[], start: number, stagger: number) =>
-      chars.forEach((ch, i) =>
+    // 2. Everything but A and Z vanishes: each letter swells slightly, blurs and fades,
+    //    in a loose, slightly random order — a soft "poof".
+    t = 2900;
+    const poof = (chars: HTMLElement[], start: number, spread: number) =>
+      chars.forEach((ch) =>
         add(
           ch.animate(
             [
-              { opacity: 1, transform: 'none' },
-              { opacity: 0, transform: 'translateY(0.6em)' },
+              { opacity: 1, transform: 'none', filter: 'blur(0)' },
+              { opacity: 0, transform: 'scale(1.35)', filter: 'blur(6px)' },
             ],
-            { duration: 420, delay: start + i * stagger, easing: EASE_IN, fill: 'forwards' },
+            { duration: 520, delay: start + Math.random() * spread, easing: EASE_OUT, fill: 'forwards' },
           ),
         ),
       );
-    dropOut(titleChars, t, 14);
-    dropOut(drop, t + 150, 16);
+    poof(titleChars, t, 160);
+    poof(drop, t + 60, 220);
 
     // 3. A and Z come together at the centre, then rise into the header's "AZ".
     const headA = q('.az-a')!.getBoundingClientRect();
@@ -173,7 +174,7 @@ export async function playHome(mode: 'intro' | 'quick') {
     add(
       card.animate(
         [
-          { opacity: 0, transform: 'translateY(-14px) scale(1.12) rotate(5deg)' },
+          { opacity: 0, transform: 'translateY(-10px) scale(1.06)' },
           { opacity: 1, transform: 'none', offset: 0.7 },
           { opacity: 1, transform: 'none' },
         ],

@@ -19,11 +19,11 @@ import sendIcon from '@/assets/home/icon-taptap-send.svg?raw';
 const chatHref =
   site.bookingUrl || `mailto:${site.email}?subject=${encodeURIComponent('Let’s chat')}`;
 
-// Each card is a slightly tilted "sticker" on the screen.
+// Project cards ("stickers"); `tilt` in degrees, currently straight.
 const cards = [
-  { name: 'Ledger', href: '/work/ledger-stax/', tilt: -2.2, image: ledgerImg, alt: 'Hands holding Ledger Stax and a phone showing a signed transaction' },
-  { name: 'Taptap Send', href: '/work/taptap-send/', tilt: 1.6, image: undefined, alt: '' },
-  { name: 'Taptap Business', href: '/work/taptap-business/', tilt: -1.3, image: businessImg, alt: 'Taptap Send Business Visa cards fanned out on an orange background' },
+  { name: 'Ledger', href: '/work/ledger-stax/', tilt: 0, image: ledgerImg, alt: 'Hands holding Ledger Stax and a phone showing a signed transaction' },
+  { name: 'Taptap Send', href: '/work/taptap-send/', tilt: 0, image: undefined, alt: '' },
+  { name: 'Taptap Business', href: '/work/taptap-business/', tilt: 0, image: businessImg, alt: 'Taptap Send Business Visa cards fanned out on an orange background' },
 ];
 
 const split = (text: string) => text.split(' ').map((w) => [...w]);
