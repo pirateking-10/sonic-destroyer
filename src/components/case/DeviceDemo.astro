@@ -1,8 +1,10 @@
 ---
 /**
  * One interactive device. The visitor taps the screen to use it: it starts
- * switched off, wakes with an e-ink flicker, and each tap refreshes to the next
- * screen inside the same frame. A pulsing dot shows where that screen's button
+ * switched off, wakes with a full e-ink refresh (the black/white flicker), and
+ * each tap then turns the page the way e-ink does — a partial refresh on a
+ * constant white background: the new page inks in over a few grey levels while
+ * the old one lingers as a faint ghost before clearing. A pulsing dot shows where that screen's button
  * is; tapping the ← (top-left) goes back. Keyboard: Enter/Space/→ next, ← back.
  */
 import { Image, getImage } from 'astro:assets';
@@ -35,9 +37,9 @@ const built = await Promise.all(
     <div class="device">
       <Image class="body" src={body} alt="" widths={[362, 724]} sizes="min(420px, 36vw)" format="webp" quality={90} />
       <button class="screen" type="button" data-screen-btn aria-label="Ledger Stax, switched off. Tap the screen to turn it on.">
-        <img class="screen-img" src={built[0].src} srcset={built[0].srcset} sizes="min(400px, 34vw)" alt="" draggable="false" />
+        <img class="screen-img ghost" src={built[0].src} srcset={built[0].srcset} sizes="min(400px, 34vw)" alt="" draggable="false" aria-hidden="true" />
+        <img class="screen-img current" src={built[0].src} srcset={built[0].srcset} sizes="min(400px, 34vw)" alt="" draggable="false" />
         <span class="off" aria-hidden="true"></span>
-        <span class="flash" aria-hidden="true"></span>
         <span class="hint" aria-hidden="true"></span>
         <span class="ripple" aria-hidden="true"></span>
       </button>
@@ -67,9 +69,9 @@ const built = await Promise.all(
   document.querySelectorAll<HTMLElement>('[data-demo]').forEach((root) => {
     const screens: Screen[] = JSON.parse(root.querySelector('[data-screens]')!.textContent || '[]');
     const btn = root.querySelector<HTMLButtonElement>('[data-screen-btn]')!;
-    const img = root.querySelector<HTMLImageElement>('.screen-img')!;
+    const img = root.querySelector<HTMLImageElement>('.screen-img.current')!;
+    const ghost = root.querySelector<HTMLImageElement>('.screen-img.ghost')!;
     const off = root.querySelector<HTMLElement>('.off')!;
-    const flash = root.querySelector<HTMLElement>('.flash')!;
     const hint = root.querySelector<HTMLElement>('.hint')!;
     const ripple = root.querySelector<HTMLElement>('.ripple')!;
     const status = root.querySelector<HTMLElement>('[data-status]')!;
@@ -107,10 +109,14 @@ const built = await Promise.all(
       window.setTimeout(() => root.classList.add('show-hint'), 1400);
     };
 
+    const show = (target: HTMLImageElement, s: Screen) => {
+      target.srcset = s.srcset;
+      target.src = s.src;
+    };
+
     const render = (announce: boolean) => {
       const s = screens[i];
-      img.srcset = s.srcset;
-      img.src = s.src;
+      show(img, s);
       const last = i === screens.length - 1;
       status.textContent = last ? 'The end — tap the screen to start again' : `Step ${i + 1} of ${screens.length}`;
       btn.setAttribute('aria-label', `Ledger Stax screen ${i + 1} of ${screens.length}: ${s.alt}. ${last ? 'Tap to start again.' : 'Tap to continue.'}`);
@@ -120,7 +126,10 @@ const built = await Promise.all(
       placeHint();
     };
 
-    // e-ink refresh: a quick dark flicker while the new screen is drawn.
+    // e-ink page turn (partial refresh). The panel only has a few grey levels, so
+    // the new page appears in hard steps rather than a smooth fade, and the old
+    // page leaves a faint ghost that clears a moment later. No black flash.
+    const STEP = 'steps(1, end)';
     const refresh = async (to: number) => {
       if (busy) return;
       busy = true;
@@ -128,21 +137,41 @@ const built = await Promise.all(
       if (reduce) {
         i = to;
         render(true);
-      } else {
-        const anim = flash.animate(
-          [
-            { opacity: 0, easing: 'steps(1, end)' },
-            { opacity: 0.92, offset: 0.25, easing: 'steps(1, end)' },
-            { opacity: 0.35, offset: 0.5, easing: 'ease-out' },
-            { opacity: 0 },
-          ],
-          { duration: 300 },
-        );
-        await new Promise((r) => setTimeout(r, 80));
-        i = to;
-        render(true);
-        await anim.finished;
+        busy = false;
+        return;
       }
+      // Old page underneath, new page on top.
+      ghost.getAnimations().forEach((a) => a.cancel());
+      show(ghost, screens[i]);
+      ghost.style.opacity = '1';
+      img.style.opacity = '0'; // never show the new page before it inks in
+      i = to;
+      render(true);
+      try { await img.decode(); } catch { /* draw anyway */ }
+      img.style.opacity = '';
+      img.animate(
+        [
+          { opacity: 0, easing: STEP },
+          { opacity: 0.4, offset: 0.3, easing: STEP },
+          { opacity: 0.75, offset: 0.6, easing: STEP },
+          { opacity: 1, offset: 0.85 },
+          { opacity: 1 },
+        ],
+        { duration: 260 },
+      );
+      // The ghost: drops to a faint trace quickly, holds, then clears in steps.
+      ghost.animate(
+        [
+          { opacity: 1, easing: STEP },
+          { opacity: 0.45, offset: 0.12, easing: STEP },
+          { opacity: 0.16, offset: 0.24, easing: STEP },
+          { opacity: 0.07, offset: 0.6, easing: STEP },
+          { opacity: 0.03, offset: 0.85, easing: STEP },
+          { opacity: 0 },
+        ],
+        { duration: 900, fill: 'forwards' },
+      );
+      await new Promise((r) => setTimeout(r, 220));
       busy = false;
     };
 
@@ -174,8 +203,7 @@ const built = await Promise.all(
       root.classList.remove('is-on', 'show-hint');
       off.getAnimations().forEach((a) => a.cancel());
       off.style.display = '';
-      img.srcset = screens[0].srcset;
-      img.src = screens[0].src;
+      show(img, screens[0]);
       status.textContent = 'Tap the screen to turn it on';
       btn.setAttribute('aria-label', 'Ledger Stax, switched off. Tap the screen to turn it on.');
     };
@@ -257,7 +285,7 @@ const built = await Promise.all(
     height: calc(1086 / 1154 * 100%);
     padding: 0;
     border: 0;
-    background: #222;
+    background: #fff; /* the panel stays white through every page turn */
     cursor: pointer;
     overflow: hidden;
     border-radius: 0 6% 6% 0 / 0 3.8% 3.8% 0;
@@ -265,6 +293,8 @@ const built = await Promise.all(
   }
   .screen:focus-visible { outline: 2px solid #191919; outline-offset: 6px; }
   .screen-img {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
@@ -272,13 +302,13 @@ const built = await Promise.all(
     pointer-events: none;
     user-select: none;
   }
-  .off, .flash {
+  .ghost { opacity: 0; }
+  .off {
     position: absolute;
     inset: 0;
     pointer-events: none;
+    background: #e4e4e1;
   }
-  .off { background: #e4e4e1; }
-  .flash { background: #0b0b0b; opacity: 0; }
 
   /* Where to tap: a soft pulsing dot, shown only if the visitor hesitates. */
   .hint {
