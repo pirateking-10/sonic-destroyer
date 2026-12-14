@@ -4,7 +4,8 @@
  * switched off, wakes with a full e-ink refresh (the black/white flicker), and
  * each tap then turns the page the way e-ink does — a partial refresh on a
  * constant white background: the new page inks in over a few grey levels while
- * the old one lingers as a faint ghost before clearing. A pulsing dot shows where that screen's button
+ * the old one lingers as a faint ghost before clearing. Ghosting builds up a
+ * little with each turn, and every 8th turn is a full "cleaning" refresh. A pulsing dot shows where that screen's button
  * is; tapping the ← (top-left) goes back. Keyboard: Enter/Space/→ next, ← back.
  */
 import { Image, getImage } from 'astro:assets';
@@ -40,6 +41,7 @@ const built = await Promise.all(
         <img class="screen-img ghost" src={built[0].src} srcset={built[0].srcset} sizes="min(400px, 34vw)" alt="" draggable="false" aria-hidden="true" />
         <img class="screen-img current" src={built[0].src} srcset={built[0].srcset} sizes="min(400px, 34vw)" alt="" draggable="false" />
         <span class="off" aria-hidden="true"></span>
+        <span class="clean" aria-hidden="true"></span>
         <span class="hint" aria-hidden="true"></span>
         <span class="ripple" aria-hidden="true"></span>
       </button>
@@ -72,6 +74,7 @@ const built = await Promise.all(
     const img = root.querySelector<HTMLImageElement>('.screen-img.current')!;
     const ghost = root.querySelector<HTMLImageElement>('.screen-img.ghost')!;
     const off = root.querySelector<HTMLElement>('.off')!;
+    const clean = root.querySelector<HTMLElement>('.clean')!;
     const hint = root.querySelector<HTMLElement>('.hint')!;
     const ripple = root.querySelector<HTMLElement>('.ripple')!;
     const status = root.querySelector<HTMLElement>('[data-status]')!;
@@ -81,6 +84,7 @@ const built = await Promise.all(
     let i = 0;
     let on = false;
     let busy = false;
+    let sinceClean = 0; // page turns since the last full refresh
 
     // Warm the cache so each refresh is instant.
     const preload = (n: number) => {
@@ -130,6 +134,7 @@ const built = await Promise.all(
     // the new page appears in hard steps rather than a smooth fade, and the old
     // page leaves a faint ghost that clears a moment later. No black flash.
     const STEP = 'steps(1, end)';
+    const CLEAN_EVERY = 8; // like real e-ink: a full refresh every few pages
     const refresh = async (to: number) => {
       if (busy) return;
       busy = true;
@@ -137,6 +142,13 @@ const built = await Promise.all(
       if (reduce) {
         i = to;
         render(true);
+        busy = false;
+        return;
+      }
+      sinceClean++;
+      if (sinceClean >= CLEAN_EVERY) {
+        sinceClean = 0;
+        await fullRefresh(to);
         busy = false;
         return;
       }
@@ -160,19 +172,53 @@ const built = await Promise.all(
         { duration: 260 },
       );
       // The ghost: drops to a faint trace quickly, holds, then clears in steps.
+      // Ghosting builds up a little with each turn until the next full refresh.
+      const trace = Math.min(0.07 + 0.014 * sinceClean, 0.17);
       ghost.animate(
         [
           { opacity: 1, easing: STEP },
           { opacity: 0.45, offset: 0.12, easing: STEP },
-          { opacity: 0.16, offset: 0.24, easing: STEP },
-          { opacity: 0.07, offset: 0.6, easing: STEP },
-          { opacity: 0.03, offset: 0.85, easing: STEP },
+          { opacity: Math.max(0.16, trace), offset: 0.24, easing: STEP },
+          { opacity: trace, offset: 0.6, easing: STEP },
+          { opacity: trace * 0.45, offset: 0.85, easing: STEP },
           { opacity: 0 },
         ],
-        { duration: 900, fill: 'forwards' },
+        { duration: 900 + sinceClean * 60, fill: 'forwards' },
       );
       await new Promise((r) => setTimeout(r, 220));
       busy = false;
+    };
+
+    // Full refresh ("cleaning"): the old page flashes inverted, the panel goes
+    // black, white, black, then the new page is drawn clean, with no ghost.
+    const fullRefresh = async (to: number) => {
+      ghost.getAnimations().forEach((a) => a.cancel());
+      ghost.style.opacity = '0';
+      img.animate(
+        [
+          { filter: 'invert(0)', easing: STEP },
+          { filter: 'invert(1)', offset: 0.05, easing: STEP },
+          { filter: 'invert(0)', offset: 0.14 },
+          { filter: 'invert(0)' },
+        ],
+        { duration: 720 },
+      );
+      const anim = clean.animate(
+        [
+          { background: '#111', opacity: 0, easing: STEP },
+          { background: '#111', opacity: 1, offset: 0.14, easing: STEP },
+          { background: '#fafafa', opacity: 1, offset: 0.32, easing: STEP },
+          { background: '#111', opacity: 1, offset: 0.46, easing: STEP },
+          { background: '#fff', opacity: 1, offset: 0.6, easing: 'ease-out' },
+          { background: '#fff', opacity: 0 },
+        ],
+        { duration: 720 },
+      );
+      // Draw the new page while the panel is covered.
+      await new Promise((r) => setTimeout(r, 380));
+      i = to;
+      render(true);
+      await anim.finished;
     };
 
     const powerOn = async () => {
@@ -202,6 +248,7 @@ const built = await Promise.all(
       i = 0;
       root.classList.remove('is-on', 'show-hint');
       off.getAnimations().forEach((a) => a.cancel());
+      sinceClean = 0;
       off.style.display = '';
       show(img, screens[0]);
       status.textContent = 'Tap the screen to turn it on';
@@ -303,12 +350,13 @@ const built = await Promise.all(
     user-select: none;
   }
   .ghost { opacity: 0; }
-  .off {
+  .off, .clean {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: #e4e4e1;
   }
+  .off { background: #e4e4e1; }
+  .clean { opacity: 0; }
 
   /* Where to tap: a soft pulsing dot, shown only if the visitor hesitates. */
   .hint {
