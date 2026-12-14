@@ -17,8 +17,8 @@ import Metrics from '@/components/case/Metrics.astro';
 import Feature from '@/components/case/Feature.astro';
 import overviewImage from '@/assets/projects/ledger-stax/overview.jpg';
 import designSystemImage from '@/assets/projects/ledger-stax/design-system.png';
-import DeviceCarousel from '@/components/case/DeviceCarousel.astro';
-import { onboarding } from '@/assets/projects/ledger-stax/onboarding';
+import DeviceDemo from '@/components/case/DeviceDemo.astro';
+import { onboarding } from '@/assets/projects/ledger-stax/device';
 
 <Cover title="Ledger Stax" youtubeId="Ct0x31vhORY" />
 
@@ -62,7 +62,7 @@ import { onboarding } from '@/assets/projects/ledger-stax/onboarding';
 
 <Section id="design" label="Design">
   <Feature title="Simplifying web3 for newcomers" visual="Onboarding">
-    <DeviceCarousel slot="visual" label="Ledger Stax onboarding, screen by screen" slides={onboarding} />
+    <DeviceDemo slot="visual" label="Try the Ledger Stax onboarding: tap the screen to go through it" screens={onboarding} />
     <p>A step-by-step, chat-like onboarding that introduces one idea at a time. Inspired by classic Nintendo games, people tap to read on, so new concepts never arrive all at once.</p>
   </Feature>
 

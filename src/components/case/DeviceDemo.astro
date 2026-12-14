@@ -1,0 +1,356 @@
+---
+/**
+ * One interactive device. The visitor taps the screen to use it: it starts
+ * switched off, wakes with an e-ink flicker, and each tap refreshes to the next
+ * screen inside the same frame. A pulsing dot shows where that screen's button
+ * is; tapping the ← (top-left) goes back. Keyboard: Enter/Space/→ next, ← back.
+ */
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import body from '@/assets/projects/ledger-stax/device/body.png';
+
+interface Props {
+  label: string;
+  screens: { src: ImageMetadata; alt: string; tap?: [number, number]; back?: boolean }[];
+}
+const { label, screens } = Astro.props;
+
+// Pre-build each screen at 1× and 2× so the script can swap them in.
+const built = await Promise.all(
+  screens.map(async (s) => {
+    const img = await getImage({ src: s.src, widths: [345, 690], format: 'webp', quality: 88 });
+    return {
+      src: img.src,
+      srcset: img.srcSet.attribute,
+      alt: s.alt,
+      tap: s.tap ?? null,
+      back: !!s.back,
+    };
+  }),
+);
+---
+
+<section class="demo" aria-label={label} data-demo data-reveal>
+  <div class="stage">
+    <div class="device">
+      <Image class="body" src={body} alt="" widths={[362, 724]} sizes="min(420px, 36vw)" format="webp" quality={90} />
+      <button class="screen" type="button" data-screen-btn aria-label="Ledger Stax, switched off. Tap the screen to turn it on.">
+        <img class="screen-img" src={built[0].src} srcset={built[0].srcset} sizes="min(400px, 34vw)" alt="" draggable="false" />
+        <span class="off" aria-hidden="true"></span>
+        <span class="flash" aria-hidden="true"></span>
+        <span class="hint" aria-hidden="true"></span>
+        <span class="ripple" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="ctrl" type="button" data-back aria-label="Previous screen">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+    <p class="status" data-status>Tap the screen to turn it on</p>
+    <button class="ctrl" type="button" data-next aria-label="Next screen">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-live></p>
+
+  <script type="application/json" data-screens set:html={JSON.stringify(built)} />
+</section>
+
+<script>
+  type Screen = { src: string; srcset: string; alt: string; tap: [number, number] | null; back: boolean };
+
+  // Screen area inside the device artwork (Figma: 344×543 at 1,17 in a 362×577 frame).
+  const SCREEN = { left: 0, top: 34 / 1154, width: 690 / 724, height: 1086 / 1154 };
+
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((root) => {
+    const screens: Screen[] = JSON.parse(root.querySelector('[data-screens]')!.textContent || '[]');
+    const btn = root.querySelector<HTMLButtonElement>('[data-screen-btn]')!;
+    const img = root.querySelector<HTMLImageElement>('.screen-img')!;
+    const off = root.querySelector<HTMLElement>('.off')!;
+    const flash = root.querySelector<HTMLElement>('.flash')!;
+    const hint = root.querySelector<HTMLElement>('.hint')!;
+    const ripple = root.querySelector<HTMLElement>('.ripple')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const live = root.querySelector<HTMLElement>('[data-live]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let i = 0;
+    let on = false;
+    let busy = false;
+
+    // Warm the cache so each refresh is instant.
+    const preload = (n: number) => {
+      const s = screens[n];
+      if (!s) return;
+      const p = new Image();
+      p.srcset = s.srcset;
+      p.sizes = img.sizes;
+      p.src = s.src;
+    };
+
+    // Device-image fractions → position inside the screen button.
+    const toScreen = ([x, y]: [number, number]) => ({
+      x: (x - SCREEN.left) / SCREEN.width,
+      y: (y - SCREEN.top) / SCREEN.height,
+    });
+
+    const placeHint = () => {
+      const tap = screens[i]?.tap;
+      root.classList.remove('show-hint');
+      if (!on || !tap) return;
+      const p = toScreen(tap);
+      hint.style.left = `${p.x * 100}%`;
+      hint.style.top = `${p.y * 100}%`;
+      // Only nudge if the visitor hesitates.
+      window.setTimeout(() => root.classList.add('show-hint'), 1400);
+    };
+
+    const render = (announce: boolean) => {
+      const s = screens[i];
+      img.srcset = s.srcset;
+      img.src = s.src;
+      const last = i === screens.length - 1;
+      status.textContent = last ? 'The end — tap the screen to start again' : `Step ${i + 1} of ${screens.length}`;
+      btn.setAttribute('aria-label', `Ledger Stax screen ${i + 1} of ${screens.length}: ${s.alt}. ${last ? 'Tap to start again.' : 'Tap to continue.'}`);
+      if (announce) live.textContent = s.alt;
+      preload(i + 1);
+      preload(i - 1);
+      placeHint();
+    };
+
+    // e-ink refresh: a quick dark flicker while the new screen is drawn.
+    const refresh = async (to: number) => {
+      if (busy) return;
+      busy = true;
+      root.classList.remove('show-hint');
+      if (reduce) {
+        i = to;
+        render(true);
+      } else {
+        const anim = flash.animate(
+          [
+            { opacity: 0, easing: 'steps(1, end)' },
+            { opacity: 0.92, offset: 0.25, easing: 'steps(1, end)' },
+            { opacity: 0.35, offset: 0.5, easing: 'ease-out' },
+            { opacity: 0 },
+          ],
+          { duration: 300 },
+        );
+        await new Promise((r) => setTimeout(r, 80));
+        i = to;
+        render(true);
+        await anim.finished;
+      }
+      busy = false;
+    };
+
+    const powerOn = async () => {
+      busy = true;
+      on = true;
+      root.classList.add('is-on');
+      if (!reduce) {
+        await off.animate(
+          [
+            { background: '#e4e4e1', opacity: 1, easing: 'steps(1, end)' },
+            { background: '#101010', opacity: 1, offset: 0.18, easing: 'steps(1, end)' },
+            { background: '#fafafa', opacity: 1, offset: 0.32, easing: 'steps(1, end)' },
+            { background: '#101010', opacity: 1, offset: 0.44, easing: 'steps(1, end)' },
+            { background: '#ffffff', opacity: 1, offset: 0.58, easing: 'ease-out' },
+            { background: '#ffffff', opacity: 0 },
+          ],
+          { duration: 1200, fill: 'forwards' },
+        ).finished;
+      }
+      off.style.display = 'none';
+      busy = false;
+      render(true);
+    };
+
+    const powerOff = () => {
+      on = false;
+      i = 0;
+      root.classList.remove('is-on', 'show-hint');
+      off.getAnimations().forEach((a) => a.cancel());
+      off.style.display = '';
+      img.srcset = screens[0].srcset;
+      img.src = screens[0].src;
+      status.textContent = 'Tap the screen to turn it on';
+      btn.setAttribute('aria-label', 'Ledger Stax, switched off. Tap the screen to turn it on.');
+    };
+
+    const next = () => {
+      if (!on) return powerOn();
+      if (i === screens.length - 1) return powerOff();
+      refresh(i + 1);
+    };
+    const back = () => {
+      if (on && i > 0) refresh(i - 1);
+    };
+
+    const showRipple = (x: number, y: number) => {
+      if (reduce) return;
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      ripple.animate(
+        [
+          { opacity: 0.5, transform: 'translate(-50%, -50%) scale(0.4)' },
+          { opacity: 0, transform: 'translate(-50%, -50%) scale(1.6)' },
+        ],
+        { duration: 500, easing: 'ease-out' },
+      );
+    };
+
+    btn.addEventListener('click', (e) => {
+      const r = btn.getBoundingClientRect();
+      // Keyboard "clicks" have no position; treat them as "next".
+      if (e.detail === 0) return next();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      showRipple(x, y);
+      // Tapping the ← in the top-left goes back, like on the device.
+      if (on && screens[i].back && x < r.width * 0.24 && y < r.height * 0.12) return back();
+      next();
+    });
+    root.querySelector('[data-next]')!.addEventListener('click', next);
+    root.querySelector('[data-back]')!.addEventListener('click', back);
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+    });
+
+    preload(1);
+  });
+</script>
+
+<style>
+  .demo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 960 / 540;
+    border-radius: var(--asset-radius);
+    background: var(--case-placeholder);
+    overflow: hidden;
+    container-type: size;
+  }
+  .stage {
+    position: absolute;
+    inset: 0 0 15cqh;
+    display: grid;
+    place-items: center;
+  }
+  .device {
+    position: relative;
+    height: 76cqh;
+    aspect-ratio: 724 / 1154;
+    filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.14)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.1));
+  }
+  .body { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* The screen area — the whole thing is one big button. */
+  .screen {
+    position: absolute;
+    left: 0;
+    top: calc(34 / 1154 * 100%);
+    width: calc(690 / 724 * 100%);
+    height: calc(1086 / 1154 * 100%);
+    padding: 0;
+    border: 0;
+    background: #222;
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: 0 6% 6% 0 / 0 3.8% 3.8% 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .screen:focus-visible { outline: 2px solid #191919; outline-offset: 6px; }
+  .screen-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+  }
+  .off, .flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .off { background: #e4e4e1; }
+  .flash { background: #0b0b0b; opacity: 0; }
+
+  /* Where to tap: a soft pulsing dot, shown only if the visitor hesitates. */
+  .hint {
+    position: absolute;
+    width: 9%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.18);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+  }
+  .demo:global(.show-hint) .hint { opacity: 1; animation: pulse 1.6s ease-out infinite; }
+  /* Before it is switched on: the dot sits in the middle of the blank screen. */
+  .demo:not(:global(.is-on)) .hint { left: 50%; top: 50%; opacity: 1; animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.22); }
+    100% { box-shadow: 0 0 0 1.4em rgba(0, 0, 0, 0); }
+  }
+
+  .ripple {
+    position: absolute;
+    width: 16%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.16);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .bar {
+    position: absolute;
+    left: 50%;
+    bottom: 5cqh;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .status {
+    min-width: 15em;
+    text-align: center;
+    font-size: 15px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+  .ctrl {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-fg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    transition: transform 200ms var(--ease-out), opacity 200ms ease;
+  }
+  .ctrl:hover { transform: scale(1.06); }
+  .demo:not(:global(.is-on)) .ctrl { opacity: 0; pointer-events: none; }
+
+  @media (max-width: 720px) {
+    .demo { aspect-ratio: 4 / 5; }
+    .stage { inset: 0 0 16cqh; }
+    .device { height: 74cqh; }
+    .status { min-width: 11em; font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hint, .demo:global(.show-hint) .hint, .demo:not(:global(.is-on)) .hint { animation: none; }
+  }
+</style>
