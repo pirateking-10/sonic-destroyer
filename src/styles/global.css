@@ -11,6 +11,8 @@
   --color-accent: #000000;
 
   --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Didot where the visitor has it (macOS/iOS); Bodoni Moda, a free Didone, everywhere else. */
+  --font-didot: Didot, 'Didot LT STD', 'Bodoni Moda Variable', 'Bodoni 72', serif;
 
   --text-body: 1rem;        /* 16px */
   --leading-body: 1.5rem;   /* 24px */

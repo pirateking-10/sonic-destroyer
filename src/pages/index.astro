@@ -1,192 +1,378 @@
 ---
+/**
+ * Home (v2). Figma: "Frame 1000002689" (home) and "Frame 1000002688" (opening screen).
+ * v1 of this page is kept on the `v1-site` branch.
+ */
+import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Logo from '@/components/Logo.astro';
-import { getProjects, url } from '@/lib/projects';
+import { url } from '@/lib/projects';
 import { site } from '@/lib/site';
+import '@fontsource-variable/bodoni-moda/wght-italic.css';
+import '@fontsource-variable/inter-tight/wght.css';
 
-const projects = await getProjects();
+import ledgerImg from '@/assets/home/ledger.jpg';
+import businessImg from '@/assets/home/taptap-business.jpg';
+import businessIcon from '@/assets/home/icon-taptap-business.png';
+import ledgerIcon from '@/assets/home/icon-ledger.svg?raw';
+import sendIcon from '@/assets/home/icon-taptap-send.svg?raw';
 
-const HOME_LOGO_SIZE = 96;
+const chatHref =
+  site.bookingUrl || `mailto:${site.email}?subject=${encodeURIComponent('Let’s chat')}`;
 
-const bookingHref =
-  site.bookingUrl || `mailto:${site.email}?subject=${encodeURIComponent('Let’s schedule a call')}`;
+// Each card is a slightly tilted "sticker" on the screen.
+const cards = [
+  { name: 'Ledger', href: '/work/ledger-stax/', tilt: -2.2, image: ledgerImg, alt: 'Hands holding Ledger Stax and a phone showing a signed transaction' },
+  { name: 'Taptap Send', href: '/work/taptap-send/', tilt: 1.6, image: undefined, alt: '' },
+  { name: 'Taptap Business', href: '/work/taptap-business/', tilt: -1.3, image: businessImg, alt: 'Taptap Send Business Visa cards fanned out on an orange background' },
+];
+
+const split = (text: string) => text.split(' ').map((w) => [...w]);
+const nameWords = split(site.name);
 ---
 
 <BaseLayout>
   <!--
     Decide before first paint what plays, so nothing flashes:
-    - data-reveal: sections fade in one after another (every visit);
-    - data-intro: the face intro first (once per browser session).
-    Neither plays for people who prefer reduced motion. The timeout is a safety net
-    so the page can never stay hidden if the script fails.
+      data-home="intro"  name animation → AZ → TV switches on (first visit this session)
+      data-home="quick"  TV switches on (later visits)
+    Nothing plays for reduced motion. The timeout is a safety net.
   -->
   <script is:inline slot="head">
     (function () {
       try {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var root = document.documentElement;
-        root.setAttribute('data-reveal', '');
-        if (!sessionStorage.getItem('intro-seen')) root.setAttribute('data-intro', '');
-        setTimeout(function () {
-          root.removeAttribute('data-intro');
-          root.removeAttribute('data-reveal');
-        }, 9000);
+        root.setAttribute('data-home', sessionStorage.getItem('home-intro-seen') ? 'quick' : 'intro');
+        setTimeout(function () { root.removeAttribute('data-home'); }, 12000);
       } catch (e) {}
     })();
   </script>
 
-  <div class="page">
-    <header class="block hero">
-      <Logo class="hero-logo reveal" size={HOME_LOGO_SIZE} />
-      <div class="block reveal">
-        <h1>{site.name}</h1>
-        <p class="muted">
-          {site.experience.map((job, i) => (
-            <>
-              {i > 0 && <br />}
-              {job.company} · {job.period}
-            </>
-          ))}
-        </p>
-      </div>
-    </header>
+  <header class="topbar">
+    <a class="nav-link reveal-ui" href={url('/about/')}>About me</a>
+    <a class="az" href={url('/')} aria-label={`${site.name}, home`}><span class="az-a">A</span><span class="az-z">Z</span></a>
+    <a class="chat reveal-ui" href={chatHref} target={site.bookingUrl ? '_blank' : undefined} rel="noopener">Let’s chat</a>
+  </header>
 
-    <section class="block reveal" aria-labelledby="about-heading">
-      <h2 id="about-heading">About</h2>
-      <div class="muted">
-        {site.about.map((line) => <p>{line}</p>)}
+  <main class="screen" data-screen>
+    <span class="tv-glow" aria-hidden="true"></span>
+    <div class="content">
+      <div class="intro-copy tv-content">
+        <h1>I bring trusted clarity into your product experiences</h1>
+        <p>6+ years designing for tech founders. Seed to IPO, across fintech, dev tools, and Web3.</p>
       </div>
-    </section>
 
-    <section class="projects reveal" aria-labelledby="projects-heading">
-      <h2 id="projects-heading">Projects</h2>
-      <ul class="project-grid" role="list">
-        {projects.map((p) => (
-          <li>
-            <a class="project" href={url(`/work/${p.id}/`)}>
-              <span class="project-thumb" aria-hidden="true" />
-              <span class="project-caption">{p.data.summary}</span>
-              <span class="visually-hidden"> — {p.data.title} case study</span>
+      <ul class="cards" role="list" aria-label="Projects">
+        {cards.map((c) => (
+          <li class="card" style={`--tilt: ${c.tilt}deg`}>
+            <a href={url(c.href)} class="card-link">
+              <span class="sticker">
+                <span class="sticker-inner">
+                  {c.image && (
+                    <Image src={c.image} alt={c.alt} widths={[400, 720, 1080]} sizes="(max-width: 760px) 90vw, 360px" format="webp" quality={86} loading="eager" />
+                  )}
+                </span>
+              </span>
+              <span class="label">
+                {c.name === 'Ledger' && <span class="icon icon-ledger" set:html={ledgerIcon} />}
+                {c.name === 'Taptap Send' && <span class="icon" set:html={sendIcon} />}
+                {c.name === 'Taptap Business' && (
+                  <Image class="icon" src={businessIcon} alt="" width={40} height={40} densities={[1, 2, 3]} />
+                )}
+                <span class="name">{c.name}</span>
+              </span>
             </a>
           </li>
         ))}
       </ul>
-    </section>
+    </div>
+  </main>
 
-    <section class="block reveal" aria-labelledby="connect-heading">
-      <h2 id="connect-heading">Connect</h2>
-      <ul class="links muted" role="list">
-        <li><a href={url(site.resume)} target="_blank" rel="noopener">Resume</a></li>
-        <li><a href={site.linkedin} target="_blank" rel="noopener">Linkedin</a></li>
-        <li><a href={`mailto:${site.email}`}>Email</a></li>
-        <li aria-hidden="true">--</li>
-        <li><a href={bookingHref} target={site.bookingUrl ? '_blank' : undefined} rel="noopener">Schedule a call</a></li>
-      </ul>
-    </section>
-  </div>
-
-  <!-- Intro: only rendered visible while html[data-intro] is set. -->
+  <!-- Opening screen: only shown while html[data-home="intro"]. -->
   <div class="intro" aria-hidden="true">
-    <Logo class="intro-logo" size={200} decorative />
+    <p class="intro-name">
+      {nameWords.map((letters, w) => (
+        <span class="word">
+          {letters.map((ch, k) => (
+            <span class:list={['char', { 'keep-a': w === 0 && k === 0, 'keep-z': w === 1 && k === 0 }]}>{ch}</span>
+          ))}
+        </span>
+      ))}
+    </p>
+    <p class="intro-title">
+      {split(site.title).map((letters) => (
+        <span class="word">{letters.map((ch) => <span class="char">{ch}</span>)}</span>
+      ))}
+    </p>
   </div>
 </BaseLayout>
 
 <script>
-  import { playIntro, revealPage } from '@/scripts/intro';
+  import { playHome } from '@/scripts/home';
 
-  const root = document.documentElement;
-  if (root.hasAttribute('data-intro')) playIntro();
-  else if (root.hasAttribute('data-reveal')) revealPage();
+  const mode = document.documentElement.getAttribute('data-home');
+  if (mode === 'intro' || mode === 'quick') playHome(mode);
 </script>
 
 <style>
-  /* ---------- Layout (Figma: 720px column, 24/40 padding, 40px between sections) ---------- */
-  .page {
-    max-width: var(--page-width);
-    margin-inline: auto;
-    padding: var(--space-4) clamp(var(--space-3), 5.5vw, var(--space-5)) var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
+  :global(body) { background: #fff; }
 
-  .block {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+  /* ---------- Top bar (Figma: AZ centred at top 16; About me at 52/28; button 44 from right) ---------- */
+  .topbar {
+    position: relative;
+    height: 80px;
   }
-  .hero { gap: var(--space-5); }
-
-  h1,
-  h2 {
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    font-weight: 500;
-    letter-spacing: var(--tracking-medium);
-    color: var(--color-fg);
+  .az {
+    position: absolute;
+    left: 50%;
+    top: 16px;
+    translate: -50% 0;
+    font-family: var(--font-didot);
+    font-style: italic;
+    font-size: 36px;
+    line-height: 48px;
+    color: #191919;
+    text-decoration: none;
+    letter-spacing: 0;
   }
-
-  .muted { color: var(--color-muted); }
-
-  /* ---------- Projects ---------- */
-  .projects {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .project-grid {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-  .project {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+  .az span { display: inline-block; }
+  .nav-link {
+    position: absolute;
+    left: 52px;
+    top: 28px;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.03em;
+    color: rgba(25, 25, 25, 0.8);
     text-decoration: none;
   }
-  .project-thumb {
+  .nav-link:hover { color: #191919; text-decoration: underline; text-underline-offset: 0.2em; }
+  .chat {
+    position: absolute;
+    right: 44px;
+    top: 16px;
+    height: 48px;
+    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(25, 25, 25, 0.16);
+    border-radius: 16px;
+    font-family: 'Inter Tight Variable', var(--font-sans);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 28px;
+    letter-spacing: 0;
+    color: #191919;
+    text-decoration: none;
+    transition: background 200ms ease, border-color 200ms ease;
+  }
+  .chat:hover { background: rgba(25, 25, 25, 0.04); border-color: rgba(25, 25, 25, 0.28); }
+
+  /* ---------- The screen ---------- */
+  .screen {
+    position: relative;
+    margin: 0 8px 8px;
+    min-height: max(640px, calc(100svh - 88px));
+    border-radius: 40px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      linear-gradient(180deg, rgba(24, 26, 26, 0) 47.556%, rgba(199, 123, 81, 0.2) 98.889%),
+      #191919;
+    color: #fff;
+  }
+  .tv-glow {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .content {
+    width: min(1140px, 100%);
+    padding-block: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .intro-copy {
+    padding-inline: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 715px; /* 635 + padding */
+  }
+  h1 {
+    font-size: 48px;
+    line-height: 50px;
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    color: #fff;
+  }
+  .intro-copy p {
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.03em;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* ---------- Sticker cards ---------- */
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 350.67px));
+    justify-content: center;
+    gap: 20px;
+  }
+  .card-link {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .sticker {
+    position: relative;
     display: block;
-    height: 200px;
-    border: 1px solid var(--color-line);
-    transition: border-color 200ms var(--ease-out);
+    height: 256px;
+    padding: 4px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    rotate: var(--tilt);
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.25),
+      0 10px 24px rgba(0, 0, 0, 0.28);
+    transition:
+      rotate 600ms cubic-bezier(0.34, 1.4, 0.64, 1),
+      translate 600ms cubic-bezier(0.34, 1.4, 0.64, 1),
+      scale 600ms cubic-bezier(0.34, 1.4, 0.64, 1),
+      box-shadow 500ms ease;
   }
-  .project-caption { color: var(--color-fg); }
-  .project:hover .project-thumb { border-color: rgba(0, 0, 0, 0.3); }
-  .project:hover .project-caption { text-decoration: underline; text-decoration-color: var(--color-line); }
-
-  @media (max-width: 560px) {
-    .project-grid { grid-template-columns: 1fr; }
+  /* A faint sheen across the top, like light on a vinyl sticker. */
+  .sticker::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 32%);
+    pointer-events: none;
   }
+  .sticker-inner {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .sticker-inner :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-link:hover .sticker,
+  .card-link:focus-visible .sticker {
+    rotate: calc(var(--tilt) * 0.35);
+    translate: 0 -6px;
+    scale: 1.015;
+    box-shadow:
+      0 2px 2px rgba(0, 0, 0, 0.2),
+      0 22px 44px rgba(0, 0, 0, 0.38);
+  }
+  .card-link:hover .sticker-inner :global(img),
+  .card-link:focus-visible .sticker-inner :global(img) { scale: 1.05; }
+  .card-link:focus-visible { outline: none; }
+  .card-link:focus-visible .sticker { outline: 2px solid #fff; outline-offset: 4px; }
 
-  /* ---------- Connect ---------- */
-  .links { list-style: none; padding: 0; }
-  .links a { text-decoration: none; transition: color 150ms ease; }
-  .links a:hover { color: var(--color-fg); text-decoration: underline; }
-
-  /*
-    Optical alignment for the 96px face (measured from the drawn ink, not the box):
-    - the nose tip sits 12px inside the box, so pull it left to line up with the text;
-    - the drawing has ~18px of empty space below it, so the visible gap to the name
-      matches the 40px rhythm between sections.
-  */
-  .hero :global(.hero-logo) { margin: 0 0 -18px -12px; }
-
-  /* ---------- Intro (html[data-intro] is set before first paint) ---------- */
-  .intro { display: none; }
-
-  :global(html[data-intro]) { overflow: hidden; }
-  :global(html[data-reveal] .reveal) { opacity: 0; }
-  :global(html[data-intro]) .intro {
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 16px;
+  }
+  .icon {
     display: grid;
     place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 10.67px;
+    overflow: hidden;
+  }
+  .icon :global(svg) { display: block; }
+  .icon-ledger { background: #fff; border-radius: 8px; }
+  .name {
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* ---------- Opening screen ---------- */
+  .intro { display: none; }
+  :global(html[data-home='intro']) .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     position: fixed;
     inset: 0;
-    z-index: 10;
-    background: var(--color-bg);
+    z-index: 20;
+    pointer-events: none;
+    text-align: center;
   }
-  /* Hidden until the script starts the sequence. */
-  :global(html[data-intro='']) .intro :global(.intro-logo) { opacity: 0; }
+  .intro-name {
+    font-family: var(--font-didot);
+    font-style: italic;
+    font-size: 36px;
+    line-height: 48px;
+    color: #000;
+    white-space: nowrap;
+  }
+  .intro-title {
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+  }
+  .word { display: inline-block; white-space: nowrap; }
+  .word + .word { margin-left: 0.26em; }
+  .char { display: inline-block; }
+
+  /* States before and during the sequence (set before first paint). */
+  :global(html[data-home]) { overflow: hidden; }
+  :global(html[data-home]) [data-screen] { clip-path: inset(50% 50% 50% 50% round 2px); }
+  :global(html[data-home]) .tv-content,
+  :global(html[data-home]) .card { opacity: 0; }
+  :global(html[data-home='intro']) .reveal-ui,
+  :global(html[data-home='intro']) .az { opacity: 0; }
+  :global(html[data-home='intro']) .intro .char { opacity: 0; }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 760px) {
+    .nav-link { left: 20px; }
+    .chat { right: 16px; height: 44px; }
+    .screen { border-radius: 28px; min-height: calc(100svh - 88px); }
+    .content { padding-block: 48px 32px; gap: 32px; }
+    .intro-copy { padding-inline: 24px; }
+    h1 { font-size: 34px; line-height: 38px; }
+    .cards { grid-template-columns: minmax(0, 420px); padding: 16px 24px; gap: 32px; }
+    .sticker { height: auto; aspect-ratio: 350 / 256; rotate: calc(var(--tilt) * 0.6); }
+  }
+  @media (max-width: 420px) {
+    .nav-link { font-size: 15px; }
+    .az { font-size: 32px; }
+  }
 </style>
