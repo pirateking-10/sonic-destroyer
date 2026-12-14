@@ -18,6 +18,7 @@ import Feature from '@/components/case/Feature.astro';
 import overviewImage from '@/assets/projects/ledger-stax/overview.jpg';
 import designSystemImage from '@/assets/projects/ledger-stax/design-system.png';
 import DeviceDemo from '@/components/case/DeviceDemo.astro';
+import LockscreenScene from '@/components/case/LockscreenScene.astro';
 import { onboarding } from '@/assets/projects/ledger-stax/device';
 
 <Cover title="Ledger Stax" youtubeId="Ct0x31vhORY" />
@@ -71,6 +72,7 @@ import { onboarding } from '@/assets/projects/ledger-stax/device';
   </Feature>
 
   <Feature title="Users as ambassadors" visual="Lock screen customisation">
+    <LockscreenScene slot="visual" label="Animation: an iPhone and a Ledger Stax setting a custom lock screen together, in sync." />
     <p>We wanted owners to become the product’s biggest ambassadors. A personal device name on the side screen and custom lock screens — from their photos or the NFTs they own — make every Stax feel like theirs.</p>
   </Feature>
 
